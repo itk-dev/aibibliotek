@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Assistant page points to the Viden tab from the description and shows
+  "Vejledning: Ja/Nej" in the details panel
+  ([#274](https://github.com/itk-dev/ai-reolen/issues/274)).
+
 ## [1.2.1] - 2026-10-26
 
 ### Changed
