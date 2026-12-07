@@ -13,6 +13,7 @@ layout:
     footer:
         caption_html: 'Forhåndsvisning · ingen data endnu · designet følger <a class="text-primary no-underline hover:text-primary-hover" href="%link%">prototype-mockuppet</a>'
         about_link: "Om projektet"
+        disclaimer_link: "Ansvarsfraskrivelse"
 
 nav:
     menu_label: "Hovedmenu"
@@ -564,6 +565,9 @@ assistant:
 
 frontpage:
     title: "%brand% – forhåndsvisning"
+    disclaimer:
+        lead: "Indholdet i biblioteket ejes af de myndigheder, der deler det."
+        link: "Læs ansvarsfraskrivelsen"
     hero:
         eyebrow: "Del & download · dansk offentlig AI"
         heading_html: 'Et fælles bibliotek over <em class="italic text-primary">kommunale</em> AI-assistenter.'
@@ -590,6 +594,18 @@ frontpage:
         "4":
             lead: "Tilpas lokalt"
             body: " – importér i din egen OpenWebUI, tilføj kommunens viden og tag den i brug."
+
+disclaimer:
+    title: "Ansvarsfraskrivelse – %brand%"
+    eyebrow: "Om indholdet"
+    heading: "Ansvarsfraskrivelse"
+    # Placeholder until the final text is written.
+    body: |-
+        OS2ai ejer ikke indholdet i biblioteket. Assistenter, beskrivelser og vejledninger deles af de enkelte myndigheder, som selv har ansvaret for det, de deler.
+
+        Den, der henter en assistent, har ansvaret for at vurdere og tilpasse den, før den tages i brug.
+
+        Denne tekst er en foreløbig pladsholder og bliver erstattet af den endelige ansvarsfraskrivelse.
 
 auth:
     email_confirmation:
