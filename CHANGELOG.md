@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Organisations have a base model, set by admins or on the domain manager's new
+  "Min organisation" page, where email domains can also be edited
+  ([#281](https://github.com/itk-dev/ai-reolen/issues/281)).
+
+### Changed
+
+- An email domain can belong to only one organisation
+  ([#281](https://github.com/itk-dev/ai-reolen/issues/281)).
+
 ## [1.2.1] - 2026-10-26
 
 ### Changed

@@ -78,6 +78,7 @@ final readonly class UserMenu
 
         $adminItems = array_values(array_filter([
             $this->item('nav.user.admin_organization', 'app_admin_organization_index', Roles::ADMIN),
+            $this->item('nav.user.admin_my_organization', 'app_admin_my_organization', Roles::DOMAIN_MANAGER),
             $this->item('nav.user.admin_users', 'app_admin_users', Roles::DOMAIN_MANAGER),
             $this->item('nav.user.admin_assistants', 'app_admin_assistants', Roles::DOMAIN_MANAGER),
             $this->item('nav.user.admin_settings', 'app_admin_settings_site', Roles::ADMIN),
