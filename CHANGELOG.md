@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Organisations have a base model, set by admins or on the domain manager's new
   "Min organisation" page, where email domains can also be edited
   ([#281](https://github.com/itk-dev/ai-reolen/issues/281)).
+- Systemprompt tab on the assistant page, with a plain-text download of the prompt
+  ([#285](https://github.com/itk-dev/ai-reolen/issues/285)).
 
 ### Changed
 

@@ -446,6 +446,7 @@ assistant:
         tab:
             beskrivelse: "Beskrivelse"
             viden: "Viden"
+            systemprompt: "Systemprompt"
             json: "JSON"
         meta_heading: "Detaljer"
         meta_origin: "Oprindelseskommune"
@@ -474,6 +475,12 @@ assistant:
             heading: "Assistenten skal bruge jeres egne data"
             body: "Videns- og datafilerne deles ikke. Se hvilke data I selv skal levere under"
             link: "Viden"
+
+        systemprompt:
+            heading: "Systemprompt"
+            lead: "Læs assistentens systemprompt, eller download den som tekstfil uden resten af konfigurationen."
+            download: "Download systemprompt"
+            empty: "Denne assistent har ingen systemprompt."
         json:
             heading: "Download konfiguration"
             lead: "Download assistentens konfiguration som OpenWebUI-JSON og importér den i din egen OpenWebUI."

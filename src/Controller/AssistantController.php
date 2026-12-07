@@ -25,7 +25,7 @@ final class AssistantController extends AbstractController
      * parameter is validated against this list; anything else falls
      * back to {@see self::DEFAULT_TAB} silently.
      */
-    private const array DETAIL_TABS = ['beskrivelse', 'viden', 'json'];
+    private const array DETAIL_TABS = ['beskrivelse', 'viden', 'systemprompt', 'json'];
     private const string DEFAULT_TAB = 'beskrivelse';
 
     /**
@@ -51,7 +51,28 @@ final class AssistantController extends AbstractController
             'tabs' => self::DETAIL_TABS,
             'exportFormats' => [self::DOWNLOAD_FORMAT => $formats->label(self::DOWNLOAD_FORMAT)],
             'exportWarnings' => $exporter->warningsByFormat($assistant)[self::DOWNLOAD_FORMAT] ?? [],
+            'systemPrompt' => 'systemprompt' === $tab ? $exporter->systemPrompt($assistant) : null,
         ]);
+    }
+
+    #[Route(path: '/assistant/{id}/system-prompt', name: 'app_assistant_system_prompt', requirements: ['id' => Requirement::ULID], methods: ['GET'])]
+    public function systemPrompt(Assistant $assistant, AssistantExporter $exporter, SluggerInterface $slugger): Response
+    {
+        $prompt = $exporter->systemPrompt($assistant);
+        if (null === $prompt) {
+            throw $this->createNotFoundException();
+        }
+
+        $slug = $slugger->slug($assistant->getTitle())->lower()->toString();
+        $filename = ('' === $slug ? 'assistant' : $slug).'-systemprompt.txt';
+
+        $response = new Response($prompt, Response::HTTP_OK, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        $response->headers->set(
+            'Content-Disposition',
+            HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $filename),
+        );
+
+        return $response;
     }
 
     #[Route(path: '/assistant/{id}/export', name: 'app_assistant_export', requirements: ['id' => Requirement::ULID], methods: ['GET'])]

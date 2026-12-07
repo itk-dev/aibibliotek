@@ -136,6 +136,31 @@ final readonly class AssistantExporter
     }
 
     /**
+     * The system prompt stored in `$assistant`'s config, if any.
+     *
+     * Reads the prompt through the assistant's own format adapter, so it
+     * is found wherever that format keeps it (OpenWebUI `params.system`,
+     * OpenAI `instructions`, an Ollama `SYSTEM` block, and so on). Lets
+     * the detail page show and download the prompt on its own, without
+     * the rest of the config.
+     *
+     * @param Assistant $assistant the assistant to read the prompt from
+     *
+     * @return string|null the prompt, or null when the config has none or it is blank
+     *
+     * @throws \InvalidArgumentException when the assistant's format has no adapter
+     */
+    public function systemPrompt(Assistant $assistant): ?string
+    {
+        $prompt = $this->formats
+            ->get($assistant->getFramework())
+            ->sourceToCanonical($assistant->getSourceConfig() ?? [])
+            ->systemPrompt;
+
+        return null === $prompt || '' === trim($prompt) ? null : $prompt;
+    }
+
+    /**
      * The export warnings for `$assistant` against every registered format.
      *
      * Lets the detail page flag, next to each target's download link, that
