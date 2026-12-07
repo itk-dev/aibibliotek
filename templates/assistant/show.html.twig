@@ -92,6 +92,16 @@
                             </span>
                         {% endif %}
                     </twig:DescriptionList:Item>
+                    <twig:DescriptionList:Item label="assistant.detail.meta_knowledge">
+                        {% if assistant.knowledgeDescription %}
+                            <a class="text-primary no-underline hover:text-primary-hover"
+                               href="{{ path('app_assistant_show', {id: assistant.id, tab: 'viden'}) }}">
+                                {{- 'assistant.detail.meta_knowledge_yes'|trans -}}
+                            </a>
+                        {% else %}
+                            {{ 'assistant.detail.meta_knowledge_no'|trans }}
+                        {% endif %}
+                    </twig:DescriptionList:Item>
                     {% if assistant.createdAt %}
                         <twig:DescriptionList:Item label="assistant.detail.meta_created_at">
                             {{ assistant.createdAt|format_date(locale: 'da') }}
