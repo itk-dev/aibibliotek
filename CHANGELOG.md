@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- OpenWebUI export carries an `id` of `aibibliotek-` plus the slugged name
+  ([#276](https://github.com/itk-dev/ai-reolen/issues/276)).
+
 ## [1.2.1] - 2026-10-26
 
 ### Changed
