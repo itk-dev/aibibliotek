@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Systemprompt tab on the assistant page, with a plain-text download of the prompt
+  ([#285](https://github.com/itk-dev/ai-reolen/issues/285)).
+
 ## [1.2.1] - 2026-10-26
 
 ### Changed

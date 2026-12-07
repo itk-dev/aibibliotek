@@ -138,4 +138,27 @@ final class AssistantExporterTest extends TestCase
             self::assertSame([], $warnings);
         }
     }
+
+    // Verifies systemPrompt() reads the prompt from the stored config through the assistant's own format.
+    public function testSystemPromptReadsStoredPrompt(): void
+    {
+        $openWebUi = new Assistant('Title', 'Desc', 'gpt-4o', 'openwebui');
+        $openWebUi->setSourceConfig(['name' => 'Title', 'base_model_id' => 'gpt-4o', 'params' => ['system' => 'Be brief.'], 'meta' => []]);
+
+        $openAi = new Assistant('Title', 'Desc', 'gpt-4o', 'openai');
+        $openAi->setSourceConfig(['name' => 'Title', 'model' => 'gpt-4o', 'instructions' => 'Answer in Danish.']);
+
+        self::assertSame('Be brief.', $this->exporter()->systemPrompt($openWebUi));
+        self::assertSame('Answer in Danish.', $this->exporter()->systemPrompt($openAi));
+    }
+
+    // Verifies systemPrompt() returns null when the config has no prompt, a blank one, or no config at all.
+    public function testSystemPromptIsNullWithoutPrompt(): void
+    {
+        $blank = new Assistant('Title', 'Desc', 'gpt-4o', 'openwebui');
+        $blank->setSourceConfig(['name' => 'Title', 'base_model_id' => 'gpt-4o', 'params' => ['system' => '   '], 'meta' => []]);
+
+        self::assertNull($this->exporter()->systemPrompt($blank));
+        self::assertNull($this->exporter()->systemPrompt(new Assistant('Title', 'Desc', 'gpt-4o', 'openwebui')));
+    }
 }
