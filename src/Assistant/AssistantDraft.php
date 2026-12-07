@@ -78,6 +78,13 @@ final class AssistantDraft
     public string $knowledgeDescription = '';
 
     /**
+     * What a receiving organisation must replace in the system prompt
+     * before using the assistant. Same empty-string-means-unset
+     * convention as {@see self::$tagline}.
+     */
+    public string $localAdaptations = '';
+
+    /**
      * Data-sensitivity classification chosen on step 2. `null` when the
      * curator hasn't picked one yet — the form validates it as required
      * before advancing to step 3.

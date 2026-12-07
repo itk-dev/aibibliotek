@@ -456,4 +456,31 @@ final class AssistantEditControllerTest extends WebTestCase
 
         return $value;
     }
+
+    // Verifies step 2 of the edit wizard is prefilled with the stored local adaptations and saves the edited value.
+    public function testStepTwoEditsLocalAdaptations(): void
+    {
+        $alice = $this->userByEmail(UserFixtures::ALICE_EMAIL);
+        $assistant = $this->assistantOwnedBy($alice);
+        $assistant->setSourceConfig(['name' => $assistant->getTitle(), 'base_model_id' => $assistant->getLanguageModel()]);
+        $assistant->setLocalAdaptations('Erstat kommunens navn.');
+        self::getContainer()->get('doctrine.orm.entity_manager')->flush();
+        $assistantId = $assistant->getId();
+        $this->client->loginUser($alice);
+
+        $crawler = $this->client->request('GET', '/assistant/'.$assistantId.'/edit');
+        $stepOne = $crawler->selectButton('assistant_create_flow[navigator][next]')->form();
+        $crawler = $this->client->submit($stepOne);
+
+        $stepTwo = $crawler->selectButton('assistant_create_flow[navigator][next]')->form();
+        $field = $this->findFieldName($stepTwo, '[localAdaptations]');
+        self::assertSame('Erstat kommunens navn.', $this->fieldValue($stepTwo, $field));
+        $stepTwo[$field] = 'Erstat kommunens navn og telefonnummer.';
+        $this->client->submit($stepTwo);
+
+        self::assertResponseIsSuccessful();
+        $reloaded = self::getContainer()->get(AssistantRepository::class)->find($assistantId);
+        self::assertNotNull($reloaded);
+        self::assertSame('Erstat kommunens navn og telefonnummer.', $reloaded->getLocalAdaptations());
+    }
 }

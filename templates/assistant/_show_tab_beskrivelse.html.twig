@@ -1,5 +1,6 @@
 {#
-    Beskrivelse tab — description flow + tag chips.
+    Beskrivelse tab — description flow, the required local
+    adaptations (only when filled in) + tag chips.
 
     Description is stored as a single string on the entity today; we
     split on blank-line boundaries and render each block as a <p>
@@ -12,6 +13,19 @@
             <p class="whitespace-pre-wrap">{{ paragraph }}</p>
         {% endfor %}
     </div>
+
+    {% if assistant.localAdaptations %}
+        <div class="grid gap-3">
+            <twig:Heading level="3" size="caption-lg" muted>
+                {{ 'assistant.detail.local_adaptations_heading'|trans }}
+            </twig:Heading>
+            <div class="grid gap-4 text-base leading-relaxed text-text">
+                {% for paragraph in assistant.localAdaptations|paragraphs %}
+                    <p class="whitespace-pre-wrap">{{ paragraph }}</p>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
 
     {% if assistant.tags is not empty %}
         <div class="grid gap-3">
