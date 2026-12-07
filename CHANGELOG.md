@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ([#274](https://github.com/itk-dev/ai-reolen/issues/274)).
 - Disclaimer page at `/disclaimer`, linked from the footer and the front page
   ([#275](https://github.com/itk-dev/ai-reolen/issues/275)).
+- OpenWebUI export carries an `id` of `aibibliotek-` plus the slugged name
+  ([#276](https://github.com/itk-dev/ai-reolen/issues/276)).
 
 ### Changed
 
