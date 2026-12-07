@@ -40,9 +40,9 @@ use Symfony\Component\Validator\Constraints as Assert;
  *
  * Field-declaration order below mirrors the on-screen order the
  * template renders: identity (title, tagline) → what the assistant
- * does (description) → what it draws on (knowledge, language model
- * paired with organisation) → how it's classified (tags, data
- * sensitivity).
+ * does (description) → what it draws on (knowledge, local
+ * adaptations, language model paired with organisation) → how it's
+ * classified (tags, data sensitivity).
  *
  * @extends AbstractType<\App\Assistant\AssistantDraft>
  */
@@ -116,6 +116,15 @@ final class AssistantMetadataStepType extends AbstractType
                 'required' => false,
                 'empty_data' => '',
                 'attr' => ['class' => self::INPUT_CLASS, 'rows' => 4],
+                'label_attr' => ['class' => self::LABEL_CLASS],
+                'row_attr' => ['class' => self::ROW_CLASS],
+            ])
+            ->add('localAdaptations', TextareaType::class, [
+                'label' => 'assistant.new.step_metadata.local_adaptations_label',
+                'help' => 'assistant.new.step_metadata.local_adaptations_help',
+                'required' => false,
+                'empty_data' => '',
+                'attr' => ['class' => self::INPUT_CLASS, 'rows' => 3],
                 'label_attr' => ['class' => self::LABEL_CLASS],
                 'row_attr' => ['class' => self::ROW_CLASS],
             ])

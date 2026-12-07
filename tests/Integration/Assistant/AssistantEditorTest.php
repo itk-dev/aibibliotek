@@ -173,4 +173,22 @@ final class AssistantEditorTest extends KernelTestCase
             '{"name":"demo"}',
         );
     }
+
+    // Verifies update() stores the local adaptations, and clearing the field folds it back to null.
+    public function testUpdateStoresAndClearsLocalAdaptations(): void
+    {
+        $update = fn (string $localAdaptations): Assistant => $this->editor->update(
+            $this->baseline(),
+            'Borgerservice-vejviser',
+            'A description',
+            'gpt-4o',
+            'openwebui',
+            [],
+            '{"name":"demo","base_model_id":"gpt-4o"}',
+            localAdaptations: $localAdaptations,
+        );
+
+        self::assertSame('Erstat kontaktoplysningerne.', $update(' Erstat kontaktoplysningerne. ')->getLocalAdaptations());
+        self::assertNull($update('')->getLocalAdaptations());
+    }
 }

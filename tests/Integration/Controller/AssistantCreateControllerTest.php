@@ -401,4 +401,30 @@ final class AssistantCreateControllerTest extends WebTestCase
 
         return $field->getValue();
     }
+
+    // Verifies step 2 offers the local-adaptations field and the submitted value is saved on the new assistant.
+    public function testStepTwoSavesLocalAdaptations(): void
+    {
+        $crawler = $this->client->request('GET', '/assistant/new');
+        $stepOne = $crawler->selectButton('assistant_create_flow[navigator][next]')->form();
+        $stepOne[$this->findFieldName($stepOne->all(), '[sourceConfig]')] = json_encode([
+            'name' => 'Adaptations assistant',
+            'base_model_id' => 'gpt-4o',
+            'meta' => ['description' => 'Needs local adaptations'],
+        ], \JSON_THROW_ON_ERROR);
+        $crawler = $this->client->submit($stepOne);
+
+        self::assertResponseIsSuccessful();
+        self::assertAnySelectorTextContains('label', 'Nødvendige lokale tilpasninger');
+        $stepTwo = $crawler->selectButton('assistant_create_flow[navigator][next]')->form();
+        $stepTwo[$this->findFieldName($stepTwo->all(), '[tagline]')] = 'Kort tagline';
+        $stepTwo[$this->findFieldName($stepTwo->all(), '[dataSensitivity]')] = 'ordinary_personal';
+        $stepTwo[$this->findFieldName($stepTwo->all(), '[localAdaptations]')] = 'Erstat kommunens navn i systemprompten.';
+        $this->client->submit($stepTwo);
+
+        self::assertResponseIsSuccessful();
+        $created = self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Adaptations assistant']);
+        self::assertNotNull($created);
+        self::assertSame('Erstat kommunens navn i systemprompten.', $created->getLocalAdaptations());
+    }
 }

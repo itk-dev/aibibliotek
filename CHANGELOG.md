@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ([#281](https://github.com/itk-dev/ai-reolen/issues/281)).
 - Systemprompt tab on the assistant page, with a plain-text download of the prompt
   ([#285](https://github.com/itk-dev/ai-reolen/issues/285)).
+- Optional "Nødvendige lokale tilpasninger" field when sharing or editing an assistant,
+  shown on the Beskrivelse tab
+  ([#286](https://github.com/itk-dev/ai-reolen/issues/286)).
 
 ### Changed
 

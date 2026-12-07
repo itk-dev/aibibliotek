@@ -93,6 +93,14 @@ class Assistant extends AbstractEntity
          */
         #[ORM\Column(name: 'data_sensitivity', type: Types::STRING, length: 32, nullable: true, enumType: DataSensitivity::class)]
         private ?DataSensitivity $dataSensitivity = null,
+        /**
+         * What a receiving organisation has to replace in the system prompt
+         * before the assistant can be used there, e.g. the municipality's
+         * name or contact details. Free text; null when the curator left it
+         * blank.
+         */
+        #[ORM\Column(name: 'local_adaptations', type: Types::TEXT, nullable: true)]
+        private ?string $localAdaptations = null,
     ) {
         parent::__construct();
         $this->tags = new ArrayCollection();
@@ -242,6 +250,18 @@ class Assistant extends AbstractEntity
     public function setKnowledgeDescription(?string $knowledgeDescription): static
     {
         $this->knowledgeDescription = $knowledgeDescription;
+
+        return $this;
+    }
+
+    public function getLocalAdaptations(): ?string
+    {
+        return $this->localAdaptations;
+    }
+
+    public function setLocalAdaptations(?string $localAdaptations): static
+    {
+        $this->localAdaptations = $localAdaptations;
 
         return $this;
     }
