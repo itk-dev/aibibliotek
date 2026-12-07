@@ -461,6 +461,7 @@ assistant:
             edit: "Rediger assistent"
         flash:
             deleted: "Assistenten er slettet."
+            missing_base_model: "Assistenten kan ikke downloades, fordi din organisation ikke har angivet en basismodel. Kontakt en administrator for din organisation."
         viden:
             heading: "Vejledning"
             intro: "Selve videns- og datafilerne kan ikke deles mellem kommuner. Hver kommune leverer sit eget grundlag efter denne vejledning."

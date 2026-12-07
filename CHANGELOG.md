@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- OpenWebUI downloads use the downloader's organisation base model and are
+  blocked when it has none ([#283](https://github.com/itk-dev/ai-reolen/issues/283)).
 - An email domain can belong to only one organisation
   ([#281](https://github.com/itk-dev/ai-reolen/issues/281)).
 

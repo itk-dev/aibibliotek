@@ -9,10 +9,12 @@ use App\Assistant\Format\FormatAdapterRegistry;
 use App\Assistant\Format\OllamaModelfileAdapter;
 use App\Assistant\Format\OpenAiAssistantAdapter;
 use App\Assistant\Format\OpenWebUiAdapter;
+use App\Assistant\MissingBaseModelException;
 use App\Assistant\Model\ModelMap;
 use App\Assistant\OpenWebUiConfigSanitizer;
 use App\Assistant\OpenWebUiModelNormalizer;
 use App\Entity\Assistant;
+use App\Entity\Organization;
 use App\Entity\Tag;
 use App\Validator\OpenAiConfigValidator;
 use App\Validator\OpenWebUiConfigValidator;
@@ -127,6 +129,51 @@ final class AssistantExporterTest extends TestCase
         self::assertSame([], $byFormat['openwebui']);
         self::assertSame([], $byFormat['openai']);
         self::assertCount(1, $byFormat['ollama']);
+    }
+
+    // Verifies an OpenWebUI export for an organisation writes its base model verbatim and raises no model warning.
+    public function testExportForOrganizationUsesOrganizationBaseModel(): void
+    {
+        $assistant = new Assistant('Title', 'Desc', 'gpt-4o', 'openwebui');
+        $organization = new Organization('Aarhus Kommune', ['aarhus.dk'], 'openwebui')->setBaseModel('aarhus-llama');
+
+        $exported = $this->exporter()->exportForOrganization($assistant, null, $organization);
+
+        $payload = json_decode($exported->payload, associative: true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($payload);
+        self::assertIsArray($payload[0]);
+        self::assertSame('aarhus-llama', $payload[0]['base_model_id']);
+        self::assertSame([], $exported->warnings);
+    }
+
+    // Ensures an OpenWebUI export throws when the organisation has not set a base model.
+    public function testExportForOrganizationThrowsWhenOrganizationHasNoBaseModel(): void
+    {
+        $assistant = new Assistant('Title', 'Desc', 'gpt-4o', 'openwebui');
+
+        $this->expectException(MissingBaseModelException::class);
+
+        $this->exporter()->exportForOrganization($assistant, 'openwebui', new Organization('Aarhus Kommune', ['aarhus.dk'], 'openwebui'));
+    }
+
+    // Ensures an OpenWebUI export throws when the downloader has no organisation.
+    public function testExportForOrganizationThrowsWithoutOrganization(): void
+    {
+        $assistant = new Assistant('Title', 'Desc', 'gpt-4o', 'openwebui');
+
+        $this->expectException(MissingBaseModelException::class);
+
+        $this->exporter()->exportForOrganization($assistant, 'openwebui', null);
+    }
+
+    // Verifies a non-OpenWebUI export ignores the organisation and needs no base model.
+    public function testExportForOrganizationLeavesOtherFormatsUntouched(): void
+    {
+        $assistant = new Assistant('Title', 'Desc', 'gpt-4o', 'openwebui');
+
+        $exported = $this->exporter()->exportForOrganization($assistant, 'ollama', null);
+
+        self::assertStringContainsString('FROM gpt-4o', $exported->payload);
     }
 
     // Verifies an assistant with no language model produces no model warnings anywhere.
