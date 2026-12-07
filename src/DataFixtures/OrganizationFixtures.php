@@ -35,22 +35,25 @@ final class OrganizationFixtures extends Fixture implements DependentFixtureInte
 
     public function load(ObjectManager $manager): void
     {
+        // Every organisation runs a base model so OpenWebUI downloads work
+        // out of the box; the example.test one is distinctive so tests can
+        // tell it apart from an assistant's own model.
         $entries = [
             new Organization(
                 name: 'Aarhus Kommune',
                 emailDomains: ['aarhus.dk'],
                 defaultFramework: 'openwebui',
-            ),
+            )->setBaseModel('gpt-4o'),
             new Organization(
                 name: 'Aalborg Kommune',
                 emailDomains: ['aalborg.dk', 'aalborgkommune.dk'],
                 defaultFramework: 'openwebui',
-            ),
+            )->setBaseModel('gpt-4o'),
             new Organization(
                 name: 'Odense Kommune',
                 emailDomains: ['odense.dk'],
                 defaultFramework: 'openwebui',
-            ),
+            )->setBaseModel('gpt-4o'),
             // Stand-in organisation that owns the `example.test`
             // domain shared by the `alice@example.test` /
             // `bob@example.test` fixture users and the integration
@@ -62,7 +65,7 @@ final class OrganizationFixtures extends Fixture implements DependentFixtureInte
                 name: 'Eksempel Kommune',
                 emailDomains: ['example.test'],
                 defaultFramework: 'openwebui',
-            ),
+            )->setBaseModel('eksempel-basismodel'),
         ];
 
         // The two fixture users own the organizations round-robin; resolved

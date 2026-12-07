@@ -6,6 +6,7 @@ namespace App\Entity;
 
 use App\Repository\OrganizationRepository;
 use App\Validator\SupportedFramework;
+use App\Validator\UniqueEmailDomains;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use ITKDev\EntityBundle\Audit\Attribute\Auditable;
@@ -13,6 +14,7 @@ use ITKDev\EntityBundle\Audit\Attribute\Auditable;
 #[ORM\Entity(repositoryClass: OrganizationRepository::class)]
 #[ORM\Table(name: 'organization')]
 #[Auditable]
+#[UniqueEmailDomains]
 class Organization extends AbstractEntity
 {
     /**
@@ -20,6 +22,13 @@ class Organization extends AbstractEntity
      */
     #[ORM\Column(name: 'email_domains', type: Types::JSON)]
     private array $emailDomains;
+
+    /**
+     * Id of the base model the organisation's own system runs, used in
+     * place of the assistant's model when a member exports it.
+     */
+    #[ORM\Column(name: 'base_model', length: 255, nullable: true)]
+    private ?string $baseModel = null;
 
     /**
      * @param array<array-key, string> $emailDomains keys are ignored; the values are
@@ -76,6 +85,24 @@ class Organization extends AbstractEntity
     public function setDefaultFramework(string $defaultFramework): static
     {
         $this->defaultFramework = $defaultFramework;
+
+        return $this;
+    }
+
+    public function getBaseModel(): ?string
+    {
+        return $this->baseModel;
+    }
+
+    /**
+     * Set the base-model id; surrounding whitespace is trimmed and a blank value clears it.
+     *
+     * @param string|null $baseModel the id the organisation's system uses, or null / blank for none
+     */
+    public function setBaseModel(?string $baseModel): static
+    {
+        $trimmed = null === $baseModel ? '' : trim($baseModel);
+        $this->baseModel = '' === $trimmed ? null : $trimmed;
 
         return $this;
     }

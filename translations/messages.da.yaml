@@ -28,6 +28,7 @@ nav:
         profile_edit: "Redigér profil"
         logout: "Log ud"
         admin_organization: "Administrér organisationer"
+        admin_my_organization: "Min organisation"
         admin_users: "Administrér brugere"
         admin_assistants: "Organisationens assistenter"
         admin_settings: "Indstillinger"
@@ -110,6 +111,8 @@ admin:
             email_domains_help: 'Ét domæne per linje (fx "aarhus.dk").'
             default_framework_label: "Standard-framework"
             default_framework_help: "Framework som nye assistenter i denne organisation som standard oprettes med."
+            base_model_label: "Basismodel"
+            base_model_help: "ID på den sprogmodel, organisationens eget system bruger (fx i OpenWebUI). Bruges, når medarbejdere downloader en assistent."
         action:
             new: "Opret organisation"
             edit: "Redigér"
@@ -122,6 +125,10 @@ admin:
             created: "Organisationen er oprettet."
             updated: "Ændringerne er gemt."
             deleted: "Organisationen er slettet."
+    my_organization:
+        title: "Min organisation – %brand%"
+        heading: "Min organisation"
+        no_organization: "Din e-mailadresse hører ikke til en organisation. Kontakt en administrator."
     assistants:
         title: "Organisationens assistenter – %brand%"
         eyebrow: "Administration"
@@ -458,6 +465,7 @@ assistant:
             edit: "Rediger assistent"
         flash:
             deleted: "Assistenten er slettet."
+            missing_base_model: "Assistenten kan ikke downloades, fordi din organisation ikke har angivet en basismodel. Kontakt en administrator for din organisation."
         viden:
             heading: "Vejledning"
             intro: "Selve videns- og datafilerne kan ikke deles mellem kommuner. Hver kommune leverer sit eget grundlag efter denne vejledning."

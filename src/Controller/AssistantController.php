@@ -6,7 +6,10 @@ namespace App\Controller;
 
 use App\Assistant\AssistantExporter;
 use App\Assistant\Format\FormatAdapterRegistry;
+use App\Assistant\MissingBaseModelException;
 use App\Entity\Assistant;
+use App\Security\CurrentUser;
+use App\Security\UserOrganization;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
@@ -52,14 +55,18 @@ final class AssistantController extends AbstractController
     }
 
     #[Route(path: '/assistant/{id}/export', name: 'app_assistant_export', requirements: ['id' => Requirement::ULID], methods: ['GET'])]
-    public function export(Assistant $assistant, Request $request, AssistantExporter $exporter, SluggerInterface $slugger): Response
+    public function export(Assistant $assistant, Request $request, AssistantExporter $exporter, SluggerInterface $slugger, CurrentUser $currentUser, UserOrganization $userOrganization): Response
     {
         $format = $request->query->getString('format') ?: null;
 
         try {
-            $exported = $exporter->export($assistant, $format);
+            $exported = $exporter->exportForOrganization($assistant, $format, $userOrganization->of($currentUser->get()));
         } catch (\InvalidArgumentException) {
             throw $this->createNotFoundException();
+        } catch (MissingBaseModelException) {
+            $this->addFlash('warning', 'assistant.detail.flash.missing_base_model');
+
+            return $this->redirectToRoute('app_assistant_show', ['id' => $assistant->getId()]);
         }
 
         $slug = $slugger->slug($assistant->getTitle())->lower()->toString();
