@@ -540,6 +540,19 @@ assistant:
             tags_help: "Komma-separeret. Fx borgerservice, jura."
             experimental_notice: "%format% er et eksperimentelt format. Import og download er endnu ikke manuelt testet, så kontrollér resultatet før du deler."
             changed_badge: "Ændret"
+        step_confirm:
+            rail_label: "Bekræft"
+            rail_hint: "Se hvad der deles, og bekræft"
+            heading: "Bekræft deling"
+            lead: 'Assistenten er ikke delt endnu. Tjek oplysningerne herunder, og tryk på "Del assistent" for at dele den.'
+            summary_title: "Titel"
+            summary_organization: "Organisation"
+            summary_sensitivity: "Datafølsomhed"
+            summary_system_prompt: "Systemprompt"
+            audience_heading: "Hvem bliver der delt med?"
+            audience_body: "Assistenten bliver synlig for alle med login til AI-biblioteket — medarbejdere i de deltagende kommuner og myndigheder — som kan læse og downloade konfigurationen og systemprompten."
+            knowledge_files: "Videns- og datafilerne deles ikke. Andre kommuner skal selv levere de data, som vejledningen beskriver."
+            confirm_label: "Jeg bekræfter, at systemprompten og beskrivelserne ikke indeholder personoplysninger eller fortrolige oplysninger, og at jeg må dele assistenten."
         step_receipt:
             rail_label: "Kvittering"
             rail_hint: "Permalink til din assistent"
@@ -553,9 +566,12 @@ assistant:
             next: "Næste trin"
             finish: "Afslut"
             share_another: "Del en til"
+            to_confirm: "Videre til bekræftelse"
+            share: "Del assistent"
         responsibility:
             heading: "Ansvar"
             body: "Du har som deler ansvaret for, at assistenten kan deles, og at det beskrevne datagrundlag ikke indeholder data, der ikke må deles. Selve videns- og datafiler deles ikke — kun konfiguration og vejledning der beskriver hvilke data du selv skal levere."
+            data: "Systemprompt, beskrivelser og vejledning må ikke indeholde personoplysninger (fx navne, CPR-numre, sagsoplysninger) eller fortrolige oplysninger. Skriv generelt, så andre kommuner kan bruge assistenten med deres egne data."
     edit:
         title: "Rediger assistent – %brand%"
         eyebrow: "Rediger assistent"

@@ -7,8 +7,8 @@ namespace App\Assistant;
 use App\Enum\DataSensitivity;
 
 /**
- * In-flight state carried across the three steps of the
- * "share an assistant" wizard.
+ * In-flight state carried across the four steps of the
+ * "share an assistant" wizard (three on the edit path).
  *
  * The DTO belongs to the `AssistantCreateFlowType` form flow.
  * Symfony's `SessionDataStorage` serialises it between requests
@@ -17,11 +17,11 @@ use App\Enum\DataSensitivity;
  *
  * The `step` property is the current cursor name, kept in sync
  * by Symfony's `PropertyPathStepAccessor` (wired via the flow's
- * `step_property_path` option). The three steps are `json`,
- * `metadata`, `receipt`. `createdAssistantId` is written by the
- * controller when the flow transitions past step 2 (metadata
- * → receipt), so step 3 can render a permalink and the
- * transition itself stays idempotent (a refresh mid-step-3
+ * `step_property_path` option). The steps are `json`, `metadata`,
+ * `confirm` and `receipt`; the edit wizard skips `confirm`.
+ * `createdAssistantId` is written by the controller when the flow
+ * reaches `receipt`, so the receipt can render a permalink and the
+ * transition itself stays idempotent (a refresh on the receipt
  * doesn't re-persist).
  */
 final class AssistantDraft
@@ -90,6 +90,13 @@ final class AssistantDraft
      * before advancing to step 3.
      */
     public ?DataSensitivity $dataSensitivity = null;
+
+    /**
+     * Whether the curator ticked the confirm step's box stating the
+     * configuration holds no personal or confidential data. The step
+     * validates it as true before the assistant is shared.
+     */
+    public bool $sharingConfirmed = false;
 
     /**
      * Snapshot of the values {@see AssistantDraftPrefiller} extracted

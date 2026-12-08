@@ -27,3 +27,5 @@ assistant:
             description_required: "Angiv en beskrivelse."
             language_model_required: "Angiv en sprogmodel."
             data_sensitivity_required: "Vælg en klassifikation af datafølsomhed."
+        step_confirm:
+            confirm_required: "Du skal bekræfte, at assistenten ikke indeholder personoplysninger eller fortrolige oplysninger, før den kan deles."
