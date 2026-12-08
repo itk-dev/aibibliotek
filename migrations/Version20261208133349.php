@@ -4,17 +4,25 @@ declare(strict_types=1);
 
 namespace DoctrineMigrations;
 
+use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Migrations\AbstractMigration;
 use Symfony\Component\Uid\Ulid;
 
 /**
  * Create assistant_version (plus its audit log) and give every assistant
- * that already has an uploaded config a version 1 holding that config and format,
- * dated and blamed like the assistant itself.
+ * that already has an uploaded config a version 1 holding that config and
+ * format, dated and blamed like the assistant itself.
+ *
+ * The tables are described through Doctrine's Schema tool API. The backfill
+ * runs in postUp(): Doctrine executes the schema diff after any addSql()
+ * statements, so rows can only be inserted once the migration has run.
  */
 final class Version20261208133349 extends AbstractMigration
 {
+    private const string AUDIT_INDEX_HASH = '6e9b32c21ae672402b274b73ea703908';
+
     public function getDescription(): string
     {
         return 'Create assistant_version and backfill version 1 for assistants with a config.';
@@ -22,38 +30,77 @@ final class Version20261208133349 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('CREATE TABLE assistant_version (id BINARY(16) NOT NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, archived_at DATETIME DEFAULT NULL, anonymized_at DATETIME DEFAULT NULL, number INT NOT NULL, framework VARCHAR(255) NOT NULL, source_config JSON NOT NULL, change_note LONGTEXT DEFAULT NULL, created_by_id BINARY(16) DEFAULT NULL, modified_by_id BINARY(16) DEFAULT NULL, assistant_id BINARY(16) NOT NULL, UNIQUE INDEX UNIQ_ASSISTANT_VERSION_NUMBER (assistant_id, number), INDEX IDX_83970253B03A8386 (created_by_id), INDEX IDX_8397025399049ECE (modified_by_id), INDEX IDX_83970253E05387EF (assistant_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4');
-        $this->addSql('CREATE TABLE assistant_version_audit (id INT UNSIGNED AUTO_INCREMENT NOT NULL, type VARCHAR(10) NOT NULL, object_id VARCHAR(255) NOT NULL, discriminator VARCHAR(255) DEFAULT NULL, transaction_hash VARCHAR(40) DEFAULT NULL, diffs JSON DEFAULT NULL, blame_id VARCHAR(255) DEFAULT NULL, blame_user VARCHAR(255) DEFAULT NULL, blame_user_fqdn VARCHAR(255) DEFAULT NULL, blame_user_firewall VARCHAR(100) DEFAULT NULL, ip VARCHAR(45) DEFAULT NULL, created_at DATETIME NOT NULL, INDEX type_6e9b32c21ae672402b274b73ea703908_idx (type), INDEX object_id_6e9b32c21ae672402b274b73ea703908_idx (object_id), INDEX discriminator_6e9b32c21ae672402b274b73ea703908_idx (discriminator), INDEX transaction_hash_6e9b32c21ae672402b274b73ea703908_idx (transaction_hash), INDEX blame_id_6e9b32c21ae672402b274b73ea703908_idx (blame_id), INDEX created_at_6e9b32c21ae672402b274b73ea703908_idx (created_at), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4');
-        $this->addSql('ALTER TABLE assistant_version ADD CONSTRAINT FK_83970253B03A8386 FOREIGN KEY (created_by_id) REFERENCES `user` (id) ON DELETE SET NULL');
-        $this->addSql('ALTER TABLE assistant_version ADD CONSTRAINT FK_8397025399049ECE FOREIGN KEY (modified_by_id) REFERENCES `user` (id) ON DELETE SET NULL');
-        $this->addSql('ALTER TABLE assistant_version ADD CONSTRAINT FK_83970253E05387EF FOREIGN KEY (assistant_id) REFERENCES assistant (id) ON DELETE CASCADE');
+        $table = $schema->createTable('assistant_version');
+        $table->addColumn('id', 'ulid', ['notnull' => true]);
+        $table->addColumn('created_at', Types::DATETIME_IMMUTABLE, ['notnull' => true]);
+        $table->addColumn('updated_at', Types::DATETIME_IMMUTABLE, ['notnull' => true]);
+        $table->addColumn('archived_at', Types::DATETIME_IMMUTABLE, ['notnull' => false]);
+        $table->addColumn('anonymized_at', Types::DATETIME_IMMUTABLE, ['notnull' => false]);
+        $table->addColumn('number', Types::INTEGER, ['notnull' => true]);
+        $table->addColumn('framework', Types::STRING, ['length' => 255, 'notnull' => true]);
+        $table->addColumn('source_config', Types::JSON, ['notnull' => true]);
+        $table->addColumn('change_note', Types::TEXT, ['notnull' => false]);
+        $table->addColumn('created_by_id', 'ulid', ['notnull' => false]);
+        $table->addColumn('modified_by_id', 'ulid', ['notnull' => false]);
+        $table->addColumn('assistant_id', 'ulid', ['notnull' => true]);
+        $table->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create());
+        $table->addUniqueIndex(['assistant_id', 'number'], 'UNIQ_ASSISTANT_VERSION_NUMBER');
+        $table->addIndex(['created_by_id'], 'IDX_83970253B03A8386');
+        $table->addIndex(['modified_by_id'], 'IDX_8397025399049ECE');
+        $table->addIndex(['assistant_id'], 'IDX_83970253E05387EF');
+        $table->addForeignKeyConstraint('user', ['created_by_id'], ['id'], ['onDelete' => 'SET NULL'], 'FK_83970253B03A8386');
+        $table->addForeignKeyConstraint('user', ['modified_by_id'], ['id'], ['onDelete' => 'SET NULL'], 'FK_8397025399049ECE');
+        $table->addForeignKeyConstraint('assistant', ['assistant_id'], ['id'], ['onDelete' => 'CASCADE'], 'FK_83970253E05387EF');
+        $table->addOption('charset', 'utf8mb4');
+
+        $audit = $schema->createTable('assistant_version_audit');
+        $audit->addColumn('id', Types::INTEGER, ['unsigned' => true, 'autoincrement' => true, 'notnull' => true]);
+        $audit->addColumn('type', Types::STRING, ['length' => 10, 'notnull' => true]);
+        $audit->addColumn('object_id', Types::STRING, ['length' => 255, 'notnull' => true]);
+        $audit->addColumn('discriminator', Types::STRING, ['length' => 255, 'notnull' => false]);
+        $audit->addColumn('transaction_hash', Types::STRING, ['length' => 40, 'notnull' => false]);
+        $audit->addColumn('diffs', Types::JSON, ['notnull' => false]);
+        $audit->addColumn('blame_id', Types::STRING, ['length' => 255, 'notnull' => false]);
+        $audit->addColumn('blame_user', Types::STRING, ['length' => 255, 'notnull' => false]);
+        $audit->addColumn('blame_user_fqdn', Types::STRING, ['length' => 255, 'notnull' => false]);
+        $audit->addColumn('blame_user_firewall', Types::STRING, ['length' => 100, 'notnull' => false]);
+        $audit->addColumn('ip', Types::STRING, ['length' => 45, 'notnull' => false]);
+        $audit->addColumn('created_at', Types::DATETIME_MUTABLE, ['notnull' => true]);
+        $audit->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create());
+        foreach (['type', 'object_id', 'discriminator', 'transaction_hash', 'blame_id', 'created_at'] as $column) {
+            $audit->addIndex([$column], \sprintf('%s_%s_idx', $column, self::AUDIT_INDEX_HASH));
+        }
+        $audit->addOption('charset', 'utf8mb4');
+    }
+
+    public function postUp(Schema $schema): void
+    {
+        // postUp() also runs on a dry run, where the table was never created.
+        if (!$this->connection->createSchemaManager()->tablesExist(['assistant_version'])) {
+            return;
+        }
 
         $assistants = $this->connection->fetchAllAssociative(
             'SELECT id, framework, source_config, created_at, updated_at, created_by_id FROM assistant WHERE source_config IS NOT NULL',
         );
         foreach ($assistants as $assistant) {
-            $this->addSql(
-                'INSERT INTO assistant_version (id, created_at, updated_at, number, framework, source_config, created_by_id, modified_by_id, assistant_id) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?)',
-                [
-                    new Ulid()->toBinary(),
-                    $assistant['created_at'],
-                    $assistant['updated_at'],
-                    $assistant['framework'],
-                    $assistant['source_config'],
-                    $assistant['created_by_id'],
-                    $assistant['created_by_id'],
-                    $assistant['id'],
-                ],
-            );
+            $this->connection->insert('assistant_version', [
+                'id' => new Ulid()->toBinary(),
+                'created_at' => $assistant['created_at'],
+                'updated_at' => $assistant['updated_at'],
+                'number' => 1,
+                'framework' => $assistant['framework'],
+                'source_config' => $assistant['source_config'],
+                'created_by_id' => $assistant['created_by_id'],
+                'modified_by_id' => $assistant['created_by_id'],
+                'assistant_id' => $assistant['id'],
+            ]);
         }
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE assistant_version DROP FOREIGN KEY FK_83970253B03A8386');
-        $this->addSql('ALTER TABLE assistant_version DROP FOREIGN KEY FK_8397025399049ECE');
-        $this->addSql('ALTER TABLE assistant_version DROP FOREIGN KEY FK_83970253E05387EF');
-        $this->addSql('DROP TABLE assistant_version');
-        $this->addSql('DROP TABLE assistant_version_audit');
+        $schema->dropTable('assistant_version');
+        $schema->dropTable('assistant_version_audit');
     }
 }
