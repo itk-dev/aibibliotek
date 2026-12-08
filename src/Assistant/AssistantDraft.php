@@ -85,6 +85,13 @@ final class AssistantDraft
     public string $localAdaptations = '';
 
     /**
+     * Shared mailbox other organisations can contact about the
+     * assistant. Required on step 2; same empty-string-means-unset
+     * convention as {@see self::$tagline}.
+     */
+    public string $contactEmail = '';
+
+    /**
      * Data-sensitivity classification chosen on step 2. `null` when the
      * curator hasn't picked one yet — the form validates it as required
      * before advancing to step 3.

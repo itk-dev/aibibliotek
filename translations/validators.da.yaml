@@ -24,6 +24,8 @@ assistant:
         step_metadata:
             title_required: "Angiv en titel."
             tagline_required: "Angiv en kort beskrivelse."
+            contact_email_required: "Angiv en kontakt-e-mail."
+            contact_email_invalid: "Angiv en gyldig e-mailadresse."
             description_required: "Angiv en beskrivelse."
             language_model_required: "Angiv en sprogmodel."
             data_sensitivity_required: "Vælg en klassifikation af datafølsomhed."

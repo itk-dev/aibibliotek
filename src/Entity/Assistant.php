@@ -101,6 +101,13 @@ class Assistant extends AbstractEntity
          */
         #[ORM\Column(name: 'local_adaptations', type: Types::TEXT, nullable: true)]
         private ?string $localAdaptations = null,
+        /**
+         * Shared mailbox other organisations can write to about the
+         * assistant. Required when sharing; null on rows shared before
+         * the field existed.
+         */
+        #[ORM\Column(name: 'contact_email', length: 255, nullable: true)]
+        private ?string $contactEmail = null,
     ) {
         parent::__construct();
         $this->tags = new ArrayCollection();
@@ -262,6 +269,18 @@ class Assistant extends AbstractEntity
     public function setLocalAdaptations(?string $localAdaptations): static
     {
         $this->localAdaptations = $localAdaptations;
+
+        return $this;
+    }
+
+    public function getContactEmail(): ?string
+    {
+        return $this->contactEmail;
+    }
+
+    public function setContactEmail(?string $contactEmail): static
+    {
+        $this->contactEmail = $contactEmail;
 
         return $this;
     }

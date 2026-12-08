@@ -62,6 +62,7 @@ final readonly class AssistantCreator
      * @param string|null          $knowledgeDescription free-form description of the knowledge base the assistant relies on
      * @param DataSensitivity|null $dataSensitivity      classification for the assistant's data
      * @param string|null          $localAdaptations     what must be replaced in the system prompt before reuse elsewhere
+     * @param string|null          $contactEmail         shared mailbox other organisations can contact about the assistant
      *
      * @return Assistant the persisted assistant with its id assigned
      *
@@ -79,6 +80,7 @@ final readonly class AssistantCreator
         ?string $knowledgeDescription = null,
         ?DataSensitivity $dataSensitivity = null,
         ?string $localAdaptations = null,
+        ?string $contactEmail = null,
     ): Assistant {
         // Guard the format id here rather than letting the registry
         // throw a raw InvalidArgumentException: create() is a public
@@ -108,6 +110,7 @@ final readonly class AssistantCreator
             knowledgeDescription: $this->emptyToNull($knowledgeDescription),
             dataSensitivity: $dataSensitivity,
             localAdaptations: $this->emptyToNull($localAdaptations),
+            contactEmail: $this->emptyToNull($contactEmail),
         );
         $assistant->setSourceConfig($source);
 
