@@ -439,6 +439,7 @@ assistant:
         tab:
             beskrivelse: "Beskrivelse"
             viden: "Viden"
+            systemprompt: "Systemprompt"
             json: "JSON"
         meta_heading: "Detaljer"
         meta_origin: "Oprindelseskommune"
@@ -462,6 +463,11 @@ assistant:
             heading: "Vejledning"
             intro: "Selve videns- og datafilerne kan ikke deles mellem kommuner. Hver kommune leverer sit eget grundlag efter denne vejledning."
             empty: "Denne assistent har endnu ingen vejledning."
+        systemprompt:
+            heading: "Systemprompt"
+            lead: "Læs assistentens systemprompt, eller download den som tekstfil uden resten af konfigurationen."
+            download: "Download systemprompt"
+            empty: "Denne assistent har ingen systemprompt."
         viden_notice:
             heading: "Assistenten skal bruge jeres egne data"
             body: "Videns- og datafilerne deles ikke. Se hvilke data I selv skal levere under"
