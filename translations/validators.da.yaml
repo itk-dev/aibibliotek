@@ -3,6 +3,8 @@ admin:
         form:
             email_domains_required: "Angiv mindst ét e-maildomæne."
             default_framework_unknown: "Vælg et understøttet framework."
+            email_domain_taken: "Domænet {{ domain }} tilhører allerede {{ organization }}."
+            email_domains_keep_own: "Dit eget domæne ({{ domain }}) skal blive på listen."
 
 security:
     reset_password:

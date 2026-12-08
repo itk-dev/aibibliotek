@@ -39,4 +39,21 @@ final class OrganizationTest extends TestCase
         self::assertSame($organization, $organization->setDefaultFramework('langflow'));
         self::assertSame('langflow', $organization->getDefaultFramework());
     }
+
+    // Tests that the base model starts unset, is stored trimmed, and is cleared by a blank or null value.
+    public function testBaseModelIsTrimmedAndBlankClearsIt(): void
+    {
+        $organization = new Organization('Aarhus Kommune', ['aarhus.dk'], 'openwebui');
+        self::assertNull($organization->getBaseModel());
+
+        self::assertSame($organization, $organization->setBaseModel('  gpt-4o-mini '));
+        self::assertSame('gpt-4o-mini', $organization->getBaseModel());
+
+        $organization->setBaseModel('   ');
+        self::assertNull($organization->getBaseModel());
+
+        $organization->setBaseModel('gpt-4o');
+        $organization->setBaseModel(null);
+        self::assertNull($organization->getBaseModel());
+    }
 }

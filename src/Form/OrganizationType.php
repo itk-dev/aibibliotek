@@ -15,8 +15,11 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Constraints\Count;
+use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
  * Form type backing the admin Organization CRUD.
@@ -28,6 +31,12 @@ use Symfony\Component\Validator\Constraints\NotBlank;
  *
  * `emailDomains` is presented as a textarea with one domain per line
  * and transformed to / from the entity's `list<string>` shape.
+ *
+ * With `self_service` set, the form is the domain manager's view of
+ * their own organisation: only `emailDomains` and `baseModel` are
+ * editable, and `required_domain` (the manager's own email domain)
+ * must stay in the list so the manager cannot remove themselves from
+ * the organisation.
  *
  * @extends AbstractType<\App\Entity\Organization>
  */
@@ -49,34 +58,40 @@ final class OrganizationType extends AbstractType
      */
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $selfService = true === $options['self_service'];
+        $requiredDomain = \is_string($options['required_domain']) ? $options['required_domain'] : null;
+
+        $domainConstraints = [new Count(min: 1, minMessage: 'admin.organization.form.email_domains_required')];
+        if (null !== $requiredDomain) {
+            $domainConstraints[] = new Callback(static function (mixed $domains, ExecutionContextInterface $context) use ($requiredDomain): void {
+                if (!\is_array($domains) || !\in_array($requiredDomain, $domains, true)) {
+                    $context->buildViolation('admin.organization.form.email_domains_keep_own')
+                        ->setParameter('{{ domain }}', $requiredDomain)
+                        ->addViolation();
+                }
+            });
+        }
+
+        if (!$selfService) {
+            $this->addAdminFields($builder);
+        }
+
         $builder
-            ->add('name', TextType::class, [
-                'label' => 'admin.organization.form.name_label',
-                'required' => true,
-                'empty_data' => '',
-                'constraints' => [new NotBlank()],
-                'attr' => ['class' => self::INPUT_CLASS],
-                'label_attr' => ['class' => self::LABEL_CLASS],
-                'row_attr' => ['class' => self::ROW_CLASS],
-            ])
             ->add('emailDomains', TextareaType::class, [
                 'label' => 'admin.organization.form.email_domains_label',
                 'help' => 'admin.organization.form.email_domains_help',
                 'required' => true,
                 'empty_data' => '',
-                'constraints' => [new Count(min: 1, minMessage: 'admin.organization.form.email_domains_required')],
+                'constraints' => $domainConstraints,
                 'attr' => ['class' => self::INPUT_CLASS, 'rows' => 4],
                 'label_attr' => ['class' => self::LABEL_CLASS],
                 'row_attr' => ['class' => self::ROW_CLASS],
             ])
-            ->add('defaultFramework', ChoiceType::class, [
-                'label' => 'admin.organization.form.default_framework_label',
-                'help' => 'admin.organization.form.default_framework_help',
-                'choices' => array_flip($this->formats->all()),
-                'placeholder' => false,
-                'required' => true,
-                'empty_data' => $this->formats->default(),
-                'constraints' => [new SupportedFramework()],
+            ->add('baseModel', TextType::class, [
+                'label' => 'admin.organization.form.base_model_label',
+                'help' => 'admin.organization.form.base_model_help',
+                'required' => false,
+                'constraints' => [new Length(max: 255)],
                 'attr' => ['class' => self::INPUT_CLASS],
                 'label_attr' => ['class' => self::LABEL_CLASS],
                 'row_attr' => ['class' => self::ROW_CLASS],
@@ -92,12 +107,48 @@ final class OrganizationType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Organization::class,
+            'self_service' => false,
+            'required_domain' => null,
             'empty_data' => static fn (FormInterface $form): Organization => new Organization(
                 self::text($form->get('name')->getData()),
                 self::domains($form->get('emailDomains')->getData()),
                 self::text($form->get('defaultFramework')->getData()),
             ),
         ]);
+        $resolver->setAllowedTypes('self_service', 'bool');
+        $resolver->setAllowedTypes('required_domain', ['null', 'string']);
+    }
+
+    /**
+     * Add the fields only an admin may change: the name and the default framework.
+     *
+     * @param FormBuilderInterface<Organization|null> $builder the form builder to add the fields to
+     */
+    private function addAdminFields(FormBuilderInterface $builder): void
+    {
+        $builder
+            ->add('name', TextType::class, [
+                'label' => 'admin.organization.form.name_label',
+                'required' => true,
+                'empty_data' => '',
+                'constraints' => [new NotBlank()],
+                'attr' => ['class' => self::INPUT_CLASS],
+                'label_attr' => ['class' => self::LABEL_CLASS],
+                'row_attr' => ['class' => self::ROW_CLASS],
+            ])
+            ->add('defaultFramework', ChoiceType::class, [
+                'label' => 'admin.organization.form.default_framework_label',
+                'help' => 'admin.organization.form.default_framework_help',
+                'choices' => array_flip($this->formats->all()),
+                'placeholder' => false,
+                'required' => true,
+                'empty_data' => $this->formats->default(),
+                'constraints' => [new SupportedFramework()],
+                'attr' => ['class' => self::INPUT_CLASS],
+                'label_attr' => ['class' => self::LABEL_CLASS],
+                'row_attr' => ['class' => self::ROW_CLASS],
+            ])
+        ;
     }
 
     /**
