@@ -283,6 +283,8 @@ final class AssistantControllerTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertStringNotContainsString('Nødvendige lokale tilpasninger', $crawler->filter('article')->text());
+    }
+
     // Verifies the Systemprompt tab shows the stored prompt and links to its download.
     public function testSystemPromptTabShowsPrompt(): void
     {
