@@ -8,6 +8,7 @@ use App\Assistant\AssistantExporter;
 use App\Assistant\Format\FormatAdapterRegistry;
 use App\Assistant\MissingBaseModelException;
 use App\Entity\Assistant;
+use App\Entity\AssistantVersion;
 use App\Security\CurrentUser;
 use App\Security\UserOrganization;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -25,7 +26,7 @@ final class AssistantController extends AbstractController
      * parameter is validated against this list; anything else falls
      * back to {@see self::DEFAULT_TAB} silently.
      */
-    private const array DETAIL_TABS = ['beskrivelse', 'viden', 'systemprompt', 'json'];
+    private const array DETAIL_TABS = ['beskrivelse', 'viden', 'systemprompt', 'json', 'versioner'];
     private const string DEFAULT_TAB = 'beskrivelse';
 
     /**
@@ -55,10 +56,24 @@ final class AssistantController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/assistant/{id}/system-prompt', name: 'app_assistant_system_prompt', requirements: ['id' => Requirement::ULID], methods: ['GET'])]
-    public function systemPrompt(Assistant $assistant, AssistantExporter $exporter, SluggerInterface $slugger): Response
+    #[Route(path: '/assistant/{id}/version/{number}', name: 'app_assistant_version', requirements: ['id' => Requirement::ULID, 'number' => Requirement::POSITIVE_INT], methods: ['GET'])]
+    public function version(Assistant $assistant, int $number, AssistantExporter $exporter, FormatAdapterRegistry $formats): Response
     {
-        $prompt = $exporter->systemPrompt($assistant);
+        $version = $assistant->getVersion($number) ?? throw $this->createNotFoundException();
+
+        return $this->render('assistant/version.html.twig', [
+            'assistant' => $assistant,
+            'version' => $version,
+            'latestVersion' => $assistant->getLatestVersion(),
+            'exportFormats' => [self::DOWNLOAD_FORMAT => $formats->label(self::DOWNLOAD_FORMAT)],
+            'systemPrompt' => $exporter->systemPrompt($assistant, $version),
+        ]);
+    }
+
+    #[Route(path: '/assistant/{id}/system-prompt', name: 'app_assistant_system_prompt', requirements: ['id' => Requirement::ULID], methods: ['GET'])]
+    public function systemPrompt(Assistant $assistant, Request $request, AssistantExporter $exporter, SluggerInterface $slugger): Response
+    {
+        $prompt = $exporter->systemPrompt($assistant, $this->requestedVersion($assistant, $request));
         if (null === $prompt) {
             throw $this->createNotFoundException();
         }
@@ -81,7 +96,12 @@ final class AssistantController extends AbstractController
         $format = $request->query->getString('format') ?: null;
 
         try {
-            $exported = $exporter->exportForOrganization($assistant, $format, $userOrganization->of($currentUser->get()));
+            $exported = $exporter->exportForOrganization(
+                $assistant,
+                $format,
+                $userOrganization->of($currentUser->get()),
+                $this->requestedVersion($assistant, $request),
+            );
         } catch (\InvalidArgumentException) {
             throw $this->createNotFoundException();
         } catch (MissingBaseModelException) {
@@ -103,5 +123,14 @@ final class AssistantController extends AbstractController
         }
 
         return $response;
+    }
+
+    private function requestedVersion(Assistant $assistant, Request $request): ?AssistantVersion
+    {
+        if (!$request->query->has('version')) {
+            return null;
+        }
+
+        return $assistant->getVersion($request->query->getInt('version')) ?? throw $this->createNotFoundException();
     }
 }

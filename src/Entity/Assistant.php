@@ -45,6 +45,18 @@ class Assistant extends AbstractEntity
     private ?array $sourceConfig = null;
 
     /**
+     * Every uploaded config of this assistant, newest first.
+     *
+     * Added through {@see self::recordVersion()}; the newest one's config
+     * is the same as {@see self::$sourceConfig}.
+     *
+     * @var Collection<int, AssistantVersion>
+     */
+    #[ORM\OneToMany(targetEntity: AssistantVersion::class, mappedBy: 'assistant', cascade: ['persist', 'remove'])]
+    #[ORM\OrderBy(['number' => 'DESC'])]
+    private Collection $versions;
+
+    /**
      * @param iterable<Tag> $tags tags to attach on creation
      */
     public function __construct(
@@ -104,6 +116,7 @@ class Assistant extends AbstractEntity
     ) {
         parent::__construct();
         $this->tags = new ArrayCollection();
+        $this->versions = new ArrayCollection();
         foreach ($tags as $tag) {
             $this->addTag($tag);
         }
@@ -216,6 +229,78 @@ class Assistant extends AbstractEntity
         $this->sourceConfig = $sourceConfig;
 
         return $this;
+    }
+
+    /**
+     * @return Collection<int, AssistantVersion> the versions, newest first
+     */
+    public function getVersions(): Collection
+    {
+        return $this->versions;
+    }
+
+    /**
+     * The newest version, if any config has been uploaded.
+     *
+     * Looks for the highest number rather than trusting collection order,
+     * since a version recorded in this request is appended at the end.
+     *
+     * @return AssistantVersion|null the version with the highest number, or null when there is none
+     */
+    public function getLatestVersion(): ?AssistantVersion
+    {
+        $latest = null;
+        foreach ($this->versions as $version) {
+            if (null === $latest || $version->getNumber() > $latest->getNumber()) {
+                $latest = $version;
+            }
+        }
+
+        return $latest;
+    }
+
+    /**
+     * The version with `$number`, if it exists.
+     *
+     * @param int $number the version number to look up
+     *
+     * @return AssistantVersion|null the version, or null when the assistant has no such version
+     */
+    public function getVersion(int $number): ?AssistantVersion
+    {
+        foreach ($this->versions as $version) {
+            if ($version->getNumber() === $number) {
+                return $version;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Record the current config as a new version.
+     *
+     * Call after setting a newly uploaded config with
+     * {@see self::setSourceConfig()}. The version gets the next number
+     * (1 for the first) and a copy of the config and its format, and is
+     * persisted with the assistant.
+     *
+     * @param string|null $changeNote what changed compared to the previous version, if the uploader said
+     *
+     * @return AssistantVersion the recorded version
+     */
+    public function recordVersion(?string $changeNote = null): AssistantVersion
+    {
+        $version = new AssistantVersion(
+            $this,
+            ($this->getLatestVersion()?->getNumber() ?? 0) + 1,
+            $this->framework,
+            $this->sourceConfig ?? [],
+            $changeNote,
+        );
+        $this->versions->add($version);
+
+        return $version;
     }
 
     public function getOrganization(): ?Organization

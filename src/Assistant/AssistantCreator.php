@@ -48,8 +48,9 @@ final readonly class AssistantCreator
      * which validates it, reduces it to that format's model, and
      * strips instance-specific data and PII. Only the cleaned source
      * dict is stored in the `source_config` Doctrine `JSON` column
-     * — the uploading user's details, access grants, timestamps, and
-     * knowledge references never reach the database.
+     * and recorded as the assistant's version 1 — the uploading user's
+     * details, access grants, timestamps, and knowledge references
+     * never reach the database.
      *
      * @param string               $title                title of the assistant
      * @param string               $description          long-form description
@@ -110,6 +111,7 @@ final readonly class AssistantCreator
             localAdaptations: $this->emptyToNull($localAdaptations),
         );
         $assistant->setSourceConfig($source);
+        $assistant->recordVersion();
 
         $this->entityManager->persist($assistant);
         $this->entityManager->flush();
