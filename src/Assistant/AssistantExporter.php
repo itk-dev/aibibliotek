@@ -8,6 +8,7 @@ use App\Assistant\Format\FormatAdapterRegistry;
 use App\Assistant\Format\OpenWebUiAdapter;
 use App\Assistant\Model\ModelMap;
 use App\Entity\Assistant;
+use App\Entity\AssistantVersion;
 use App\Entity\Organization;
 
 /**
@@ -24,6 +25,10 @@ use App\Entity\Organization;
  * is returned, so a broken export never reaches the user. Non-blocking
  * notes — chiefly a base model that has no equivalent in the target —
  * are surfaced as warnings rather than failing the export.
+ *
+ * Exports and the system prompt read the assistant's current config by
+ * default; given an {@see AssistantVersion}, they read that version's
+ * config and format instead, with the same catalogue edits applied.
  *
  * {@see self::exportForOrganization()} is the download path: an
  * OpenWebUI export there carries the downloader's organisation base
@@ -55,7 +60,7 @@ final readonly class AssistantExporter
      */
     public function export(Assistant $assistant, ?string $targetFormat = null): ExportedConfig
     {
-        return $this->render($assistant, $targetFormat, null);
+        return $this->render($assistant, $targetFormat, null, null);
     }
 
     /**
@@ -66,9 +71,10 @@ final readonly class AssistantExporter
      * id, so it is not translated through {@see ModelMap}. Every other
      * format exports exactly as {@see self::export()} does.
      *
-     * @param Assistant         $assistant    the assistant to export
-     * @param string|null       $targetFormat target format id, or null for the assistant's own format
-     * @param Organization|null $organization the downloader's organisation, or null when they have none
+     * @param Assistant             $assistant    the assistant to export
+     * @param string|null           $targetFormat target format id, or null for the assistant's own format
+     * @param Organization|null     $organization the downloader's organisation, or null when they have none
+     * @param AssistantVersion|null $version      the version to export, or null for the current config
      *
      * @return ExportedConfig the serialised payload plus response metadata and warnings
      *
@@ -76,38 +82,40 @@ final readonly class AssistantExporter
      * @throws MissingBaseModelException when an OpenWebUI export has no organisation base model to use
      * @throws \RuntimeException         when the rendered payload fails the target's own validation
      */
-    public function exportForOrganization(Assistant $assistant, ?string $targetFormat, ?Organization $organization): ExportedConfig
+    public function exportForOrganization(Assistant $assistant, ?string $targetFormat, ?Organization $organization, ?AssistantVersion $version = null): ExportedConfig
     {
-        if (!$this->formats->get($targetFormat ?? $assistant->getFramework()) instanceof OpenWebUiAdapter) {
-            return $this->render($assistant, $targetFormat, null);
+        $sourceFormat = $version?->getFramework() ?? $assistant->getFramework();
+        if (!$this->formats->get($targetFormat ?? $sourceFormat) instanceof OpenWebUiAdapter) {
+            return $this->render($assistant, $targetFormat, null, $version);
         }
 
         $baseModel = $organization?->getBaseModel() ?? throw new MissingBaseModelException();
 
-        return $this->render($assistant, $targetFormat, $baseModel);
+        return $this->render($assistant, $targetFormat, $baseModel, $version);
     }
 
     /**
      * Render `$assistant` into `$targetFormat`, optionally pinning the base model.
      *
-     * @param Assistant   $assistant    the assistant to export
-     * @param string|null $targetFormat target format id, or null for the assistant's own format
-     * @param string|null $baseModelId  a target-native model id written verbatim as the OpenWebUI
-     *                                  `base_model_id`, or null to keep the mapped assistant model
+     * @param Assistant             $assistant    the assistant to export
+     * @param string|null           $targetFormat target format id, or null for the source's own format
+     * @param string|null           $baseModelId  a target-native model id written verbatim as the OpenWebUI
+     *                                            `base_model_id`, or null to keep the mapped assistant model
+     * @param AssistantVersion|null $version      the version whose config to render, or null for the current config
      *
      * @return ExportedConfig the serialised payload plus response metadata and warnings
      *
      * @throws \InvalidArgumentException when the source or target format has no adapter
      * @throws \RuntimeException         when the rendered payload fails the target's own validation
      */
-    private function render(Assistant $assistant, ?string $targetFormat, ?string $baseModelId): ExportedConfig
+    private function render(Assistant $assistant, ?string $targetFormat, ?string $baseModelId, ?AssistantVersion $version): ExportedConfig
     {
-        $sourceAdapter = $this->formats->get($assistant->getFramework());
-        $targetId = $targetFormat ?? $assistant->getFramework();
+        $sourceFormat = $version?->getFramework() ?? $assistant->getFramework();
+        $targetId = $targetFormat ?? $sourceFormat;
         $targetAdapter = $this->formats->get($targetId);
 
-        $canonical = $sourceAdapter
-            ->sourceToCanonical($assistant->getSourceConfig() ?? [])
+        $canonical = $this->formats->get($sourceFormat)
+            ->sourceToCanonical($version?->getSourceConfig() ?? $assistant->getSourceConfig() ?? [])
             ->withEdits(
                 $assistant->getTitle(),
                 $assistant->getDescription(),
@@ -144,17 +152,18 @@ final readonly class AssistantExporter
      * the detail page show and download the prompt on its own, without
      * the rest of the config.
      *
-     * @param Assistant $assistant the assistant to read the prompt from
+     * @param Assistant             $assistant the assistant to read the prompt from
+     * @param AssistantVersion|null $version   the version to read the prompt from, or null for the current config
      *
      * @return string|null the prompt, or null when the config has none or it is blank
      *
-     * @throws \InvalidArgumentException when the assistant's format has no adapter
+     * @throws \InvalidArgumentException when the config's format has no adapter
      */
-    public function systemPrompt(Assistant $assistant): ?string
+    public function systemPrompt(Assistant $assistant, ?AssistantVersion $version = null): ?string
     {
         $prompt = $this->formats
-            ->get($assistant->getFramework())
-            ->sourceToCanonical($assistant->getSourceConfig() ?? [])
+            ->get($version?->getFramework() ?? $assistant->getFramework())
+            ->sourceToCanonical($version?->getSourceConfig() ?? $assistant->getSourceConfig() ?? [])
             ->systemPrompt;
 
         return null === $prompt || '' === trim($prompt) ? null : $prompt;

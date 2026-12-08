@@ -85,6 +85,13 @@ final class AssistantDraft
     public string $localAdaptations = '';
 
     /**
+     * What changed in the config, typed on step 1 of the edit wizard.
+     * Recorded on the new version when the config differs from the
+     * stored one; ignored otherwise and on the create path.
+     */
+    public string $changeNote = '';
+
+    /**
      * Data-sensitivity classification chosen on step 2. `null` when the
      * curator hasn't picked one yet — the form validates it as required
      * before advancing to step 3.

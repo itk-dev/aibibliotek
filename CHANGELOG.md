@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Assistant versions: each uploaded config is kept as a numbered version with an
+  optional change note, listed on a new Versioner tab and downloadable
+  ([#296](https://github.com/itk-dev/ai-reolen/issues/296)).
 - Organisations have a base model, set by admins or on the domain manager's new
   "Min organisation" page, where email domains can also be edited
   ([#281](https://github.com/itk-dev/ai-reolen/issues/281)).

@@ -449,6 +449,7 @@ assistant:
             viden: "Viden"
             systemprompt: "Systemprompt"
             json: "JSON"
+            versioner: "Versioner"
         meta_heading: "Detaljer"
         meta_origin: "Oprindelseskommune"
         meta_language_model: "Sprogmodel"
@@ -485,8 +486,34 @@ assistant:
             heading: "Download konfiguration"
             lead: "Download assistentens konfiguration som OpenWebUI-JSON og importér den i din egen OpenWebUI."
             empty: "Ingen konfiguration gemt for denne assistent."
-        placeholder_versions: "Versionsvalg kommer senere."
+        versions:
+            heading: "Versioner"
+            lead: "Hver gang en ny konfiguration uploades, gemmes den som en ny version. Ændringer af beskrivelse og andre oplysninger giver ikke en ny version."
+            empty: "Der er endnu ikke uploadet en konfiguration til denne assistent."
+            number: "Version %number%"
+            latest: "Nyeste"
+            unknown_uploader: "Ukendt"
+            no_change_note: "Ingen beskrivelse af ændringer"
+            view: "Vis"
+            columns:
+                number: "Version"
+                date: "Dato"
+                uploader: "Uploadet af"
+                change_note: "Hvad er ændret"
+                actions: "Handlinger"
         placeholder_body: "Indholdet for dette faneblad tilføjes, når det pågældende felt er en del af assistentens datamodel."
+    version:
+        title: "Version %number% af %title% – %brand%"
+        eyebrow: "Version"
+        not_latest: "Du ser version %number%. Den nyeste er version %latest%."
+        go_to_latest: "Gå til nyeste version"
+        change_note_heading: "Hvad er ændret"
+        config_heading: "Download konfiguration"
+        meta_heading: "Version"
+        meta_number: "Versionsnummer"
+        meta_date: "Uploadet"
+        meta_uploader: "Uploadet af"
+        back: "Tilbage til versioner"
     new:
         title: "Del assistent – %brand%"
         eyebrow: "Del assistent"
@@ -553,6 +580,8 @@ assistant:
         heading: 'Rediger "%title%"'
         step_json:
             rail_label: "Ret konfiguration"
+            change_note_label: "Hvad er ændret? (valgfrit)"
+            change_note_help: "Hvis du indsætter en ny konfiguration, gemmes den som en ny version. Skriv kort, hvad der er ændret, så andre kan se det i versionslisten."
         step_receipt:
             rail_label: "Kvittering"
             rail_hint: "Ændringer gemt"

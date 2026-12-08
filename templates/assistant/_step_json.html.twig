@@ -36,6 +36,14 @@
 
     {{ form_row(flow.json.sourceConfig, {attr: {'data-assistant-config-upload-target': 'config'}}) }}
 
+    {# The change note only means something when replacing the config of an
+       existing assistant, so only the edit wizard (`editing`) shows it. #}
+    {% if editing|default(false) %}
+        {{ form_row(flow.json.changeNote) }}
+    {% else %}
+        {% do flow.json.changeNote.setRendered %}
+    {% endif %}
+
     <progress data-assistant-config-upload-target="progress"
               value="0"
               max="100"
