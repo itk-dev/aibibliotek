@@ -35,7 +35,7 @@ nav:
 search:
     legend: "Find en assistent"
     submit: "Søg"
-    placeholder: "Søg efter borgerservice, referat, journalisering…"
+    placeholder: "Søg efter assistent…"
 
 tag:
     badge_default: "snart"
