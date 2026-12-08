@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Front-page search placeholder reads "Søg efter assistent…"
+  ([#273](https://github.com/itk-dev/ai-reolen/issues/273)).
+
 ## [1.2.1] - 2026-10-26
 
 ### Changed
