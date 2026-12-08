@@ -13,6 +13,7 @@ layout:
     footer:
         caption_html: 'Forhåndsvisning · ingen data endnu · designet følger <a class="text-primary no-underline hover:text-primary-hover" href="%link%">prototype-mockuppet</a>'
         about_link: "Om projektet"
+        disclaimer_link: "Ansvarsfraskrivelse"
 
 nav:
     menu_label: "Hovedmenu"
@@ -34,7 +35,7 @@ nav:
 search:
     legend: "Find en assistent"
     submit: "Søg"
-    placeholder: "Søg efter borgerservice, referat, journalisering…"
+    placeholder: "Søg efter assistent…"
 
 tag:
     badge_default: "snart"
@@ -439,12 +440,16 @@ assistant:
         tab:
             beskrivelse: "Beskrivelse"
             viden: "Viden"
+            systemprompt: "Systemprompt"
             json: "JSON"
         meta_heading: "Detaljer"
         meta_origin: "Oprindelseskommune"
         meta_language_model: "Sprogmodel"
         meta_framework: "Rammeværk"
         meta_sensitivity: "Datafølsomhed"
+        meta_knowledge: "Vejledning"
+        meta_knowledge_yes: "Ja"
+        meta_knowledge_no: "Nej"
         meta_created_at: "Dato oprettet"
         meta_updated_at: "Dato opdateret"
         no_organization: "Ingen tilknyttet organisation"
@@ -459,6 +464,15 @@ assistant:
             heading: "Vejledning"
             intro: "Selve videns- og datafilerne kan ikke deles mellem kommuner. Hver kommune leverer sit eget grundlag efter denne vejledning."
             empty: "Denne assistent har endnu ingen vejledning."
+        systemprompt:
+            heading: "Systemprompt"
+            lead: "Læs assistentens systemprompt, eller download den som tekstfil uden resten af konfigurationen."
+            download: "Download systemprompt"
+            empty: "Denne assistent har ingen systemprompt."
+        viden_notice:
+            heading: "Assistenten skal bruge jeres egne data"
+            body: "Videns- og datafilerne deles ikke. Se hvilke data I selv skal levere under"
+            link: "Viden"
         json:
             heading: "Download konfiguration"
             lead: "Download assistentens konfiguration som OpenWebUI-JSON og importér den i din egen OpenWebUI."
@@ -560,6 +574,9 @@ assistant:
 
 frontpage:
     title: "%brand% – forhåndsvisning"
+    disclaimer:
+        lead: "Indholdet i biblioteket ejes af de myndigheder, der deler det."
+        link: "Læs ansvarsfraskrivelsen"
     hero:
         eyebrow: "Del & download · dansk offentlig AI"
         heading_html: 'Et fælles bibliotek over <em class="italic text-primary">kommunale</em> AI-assistenter.'
@@ -586,6 +603,18 @@ frontpage:
         "4":
             lead: "Tilpas lokalt"
             body: " – importér i din egen OpenWebUI, tilføj kommunens viden og tag den i brug."
+
+disclaimer:
+    title: "Ansvarsfraskrivelse – %brand%"
+    eyebrow: "Om indholdet"
+    heading: "Ansvarsfraskrivelse"
+    # Placeholder until the final text is written.
+    body: |-
+        OS2ai ejer ikke indholdet i biblioteket. Assistenter, beskrivelser og vejledninger deles af de enkelte myndigheder, som selv har ansvaret for det, de deler.
+
+        Den, der henter en assistent, har ansvaret for at vurdere og tilpasse den, før den tages i brug.
+
+        Denne tekst er en foreløbig pladsholder og bliver erstattet af den endelige ansvarsfraskrivelse.
 
 auth:
     email_confirmation:
