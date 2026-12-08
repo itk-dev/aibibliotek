@@ -434,6 +434,7 @@ assistant:
         framework_label: "Framework"
         language_model_label: "Sprogmodel"
         tags_heading: "Tags"
+        local_adaptations_heading: "Nødvendige lokale tilpasninger"
         experimental: "eksperimentel"
         tabs_label: "Assistentdetaljer"
         tab:
@@ -510,6 +511,8 @@ assistant:
             tagline_help: "Én linje der kort forklarer, hvad assistenten bruges til."
             knowledge_description_label: "Videns- og datagrundlag"
             knowledge_description_help: "Beskriv hvilke kilder eller data assistenten trækker på."
+            local_adaptations_label: "Nødvendige lokale tilpasninger"
+            local_adaptations_help: "Beskriv, hvad der skal erstattes i systemprompten, fx kommunens navn eller kontaktoplysninger."
             organization_label: "Organisation"
             organization_help: "Organisationen der deler assistenten. Vælges automatisk ud fra din e-mail-adresse — ret hvis en anden organisation deler."
             organization_placeholder: "Vælg organisation …"

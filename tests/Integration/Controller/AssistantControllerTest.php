@@ -257,6 +257,34 @@ final class AssistantControllerTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    // Verifies the Beskrivelse tab shows the local adaptations under their own heading when filled in.
+    public function testBeskrivelseShowsLocalAdaptations(): void
+    {
+        $assistant = self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Borgerservice-vejviser']);
+        self::assertNotNull($assistant);
+        $assistant->setLocalAdaptations('Erstat kommunens navn i systemprompten.');
+        self::getContainer()->get('doctrine.orm.entity_manager')->flush();
+
+        $crawler = $this->client->request('GET', '/assistant/'.$assistant->getId());
+
+        self::assertResponseIsSuccessful();
+        $article = $crawler->filter('article')->text();
+        self::assertStringContainsString('Nødvendige lokale tilpasninger', $article);
+        self::assertStringContainsString('Erstat kommunens navn i systemprompten.', $article);
+    }
+
+    // Verifies the Beskrivelse tab omits the local-adaptations section when the field is empty.
+    public function testBeskrivelseOmitsEmptyLocalAdaptations(): void
+    {
+        $assistant = self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Borgerservice-vejviser']);
+        self::assertNotNull($assistant);
+
+        $crawler = $this->client->request('GET', '/assistant/'.$assistant->getId());
+
+        self::assertResponseIsSuccessful();
+        self::assertStringNotContainsString('Nødvendige lokale tilpasninger', $crawler->filter('article')->text());
+    }
+
     // Verifies the Systemprompt tab shows the stored prompt and links to its download.
     public function testSystemPromptTabShowsPrompt(): void
     {
