@@ -506,6 +506,15 @@ assistant:
             config_validating: "Validerer konfiguration…"
             config_valid: "Konfigurationen er gyldig."
             config_invalid: "Konfigurationen er ugyldig:"
+            removed:
+                heading: "Det fjerner vi fra filen, før den gemmes"
+                user: "Brugeren, der eksporterede assistenten, og alle e-mailadresser"
+                ids: "Id'er fra jeres eget system"
+                access: "Adgangsrettigheder og grupper"
+                timestamps: "Tidsstempler for oprettelse og ændring"
+                knowledge: "Henvisninger til videnssamlinger"
+                knowledge_files: "Selve videns- og datafilerne deles aldrig — kun konfigurationen og systemprompten."
+                disclaimer_link: "Læs ansvarsfraskrivelsen"
         step_metadata:
             rail_label: "Gennemgang"
             rail_hint: "Ret og bekræft foreslåede metadata"

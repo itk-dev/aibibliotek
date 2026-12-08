@@ -7,6 +7,10 @@
     textarea binding to the DTO's `sourceConfig`; the dropzone
     is client-side enhancement that fills the textarea and lets
     the operator review before submit.
+
+    Below the input, a note lists what is removed from the file
+    before it is saved, states that knowledge files are never
+    shared, and links to the disclaimer.
 #}
 <div class="grid gap-4"
      data-controller="assistant-config-upload"
@@ -50,4 +54,21 @@
        role="status">
         {{ 'assistant.new.step_json.config_help'|trans }}
     </p>
+
+    <div class="grid gap-2 rounded-lg border border-line bg-surface-2 px-4 py-3 text-sm text-text" role="note">
+        <p class="font-medium text-ink">{{ 'assistant.new.step_json.removed.heading'|trans }}</p>
+        <ul class="grid gap-1">
+            {% for item in ['user', 'ids', 'access', 'timestamps', 'knowledge'] %}
+                <li class="relative pl-4 before:absolute before:left-0 before:content-['•']">
+                    {{ ('assistant.new.step_json.removed.' ~ item)|trans }}
+                </li>
+            {% endfor %}
+        </ul>
+        <p>{{ 'assistant.new.step_json.removed.knowledge_files'|trans }}</p>
+        <p>
+            <a class="text-primary underline hover:text-primary-hover" href="{{ path('app_disclaimer') }}">
+                {{- 'assistant.new.step_json.removed.disclaimer_link'|trans -}}
+            </a>
+        </p>
+    </div>
 </div>
