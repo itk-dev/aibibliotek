@@ -445,6 +445,9 @@ assistant:
         meta_language_model: "Sprogmodel"
         meta_framework: "Rammeværk"
         meta_sensitivity: "Datafølsomhed"
+        meta_knowledge: "Vejledning"
+        meta_knowledge_yes: "Ja"
+        meta_knowledge_no: "Nej"
         meta_created_at: "Dato oprettet"
         meta_updated_at: "Dato opdateret"
         no_organization: "Ingen tilknyttet organisation"
@@ -459,6 +462,10 @@ assistant:
             heading: "Vejledning"
             intro: "Selve videns- og datafilerne kan ikke deles mellem kommuner. Hver kommune leverer sit eget grundlag efter denne vejledning."
             empty: "Denne assistent har endnu ingen vejledning."
+        viden_notice:
+            heading: "Assistenten skal bruge jeres egne data"
+            body: "Videns- og datafilerne deles ikke. Se hvilke data I selv skal levere under"
+            link: "Viden"
         json:
             heading: "Download konfiguration"
             lead: "Download assistentens konfiguration som OpenWebUI-JSON og importér den i din egen OpenWebUI."

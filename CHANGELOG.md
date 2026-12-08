@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Disclaimer page at `/disclaimer`, linked from the footer and the front page
   ([#275](https://github.com/itk-dev/ai-reolen/issues/275)).
+- Assistant page points to the Viden tab from the description and shows
+  "Vejledning: Ja/Nej" in the details panel
+  ([#274](https://github.com/itk-dev/ai-reolen/issues/274)).
 
 ### Changed
 
