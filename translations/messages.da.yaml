@@ -544,7 +544,7 @@ assistant:
             rail_label: "Bekræft"
             rail_hint: "Se hvad der deles, og bekræft"
             heading: "Bekræft deling"
-            lead: "Assistenten er ikke delt endnu. Tjek oplysningerne herunder, og tryk på \"Del assistent\" for at dele den."
+            lead: 'Assistenten er ikke delt endnu. Tjek oplysningerne herunder, og tryk på "Del assistent" for at dele den.'
             summary_title: "Titel"
             summary_organization: "Organisation"
             summary_sensitivity: "Datafølsomhed"
