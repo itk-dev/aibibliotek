@@ -11,6 +11,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - OpenWebUI export carries an `id` of `aibibliotek-` plus the slugged name
   ([#276](https://github.com/itk-dev/ai-reolen/issues/276)).
+- Optional "Nødvendige lokale tilpasninger" field when sharing or editing an assistant,
+  shown on the Beskrivelse tab
+  ([#286](https://github.com/itk-dev/ai-reolen/issues/286)).
+- Systemprompt tab on the assistant page, with a plain-text download of the prompt
+  ([#285](https://github.com/itk-dev/ai-reolen/issues/285)).
+- Disclaimer page at `/disclaimer`, linked from the footer and the front page
+  ([#275](https://github.com/itk-dev/ai-reolen/issues/275)).
+- Assistant page points to the Viden tab from the description and shows
+  "Vejledning: Ja/Nej" in the details panel
+  ([#274](https://github.com/itk-dev/ai-reolen/issues/274)).
+
+### Changed
+
+- Front-page search placeholder reads "Søg efter assistent…"
+  ([#273](https://github.com/itk-dev/ai-reolen/issues/273)).
 
 ## [1.2.1] - 2026-10-26
 
