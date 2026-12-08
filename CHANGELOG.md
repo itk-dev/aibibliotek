@@ -12,11 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Organisations have a base model, set by admins or on the domain manager's new
   "Min organisation" page, where email domains can also be edited
   ([#281](https://github.com/itk-dev/ai-reolen/issues/281)).
-
-### Changed
-
-- An email domain can belong to only one organisation
-  ([#281](https://github.com/itk-dev/ai-reolen/issues/281)).
 - OpenWebUI export carries an `id` of `aibibliotek-` plus the slugged name
   ([#276](https://github.com/itk-dev/ai-reolen/issues/276)).
 - Optional "Nødvendige lokale tilpasninger" field when sharing or editing an assistant,
@@ -29,6 +24,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Assistant page points to the Viden tab from the description and shows
   "Vejledning: Ja/Nej" in the details panel
   ([#274](https://github.com/itk-dev/ai-reolen/issues/274)).
+
+### Changed
+
+- OpenWebUI downloads use the downloader's organisation base model and are
+  blocked when it has none ([#283](https://github.com/itk-dev/ai-reolen/issues/283)).
+- An email domain can belong to only one organisation
+  ([#281](https://github.com/itk-dev/ai-reolen/issues/281)).
 - Front-page search placeholder reads "Søg efter assistent…"
   ([#273](https://github.com/itk-dev/ai-reolen/issues/273)).
 

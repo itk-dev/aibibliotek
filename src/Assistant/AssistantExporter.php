@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Assistant;
 
 use App\Assistant\Format\FormatAdapterRegistry;
+use App\Assistant\Format\OpenWebUiAdapter;
 use App\Assistant\Model\ModelMap;
 use App\Entity\Assistant;
+use App\Entity\Organization;
 
 /**
  * Builds a re-importable config download for an assistant.
@@ -22,6 +24,11 @@ use App\Entity\Assistant;
  * is returned, so a broken export never reaches the user. Non-blocking
  * notes — chiefly a base model that has no equivalent in the target —
  * are surfaced as warnings rather than failing the export.
+ *
+ * {@see self::exportForOrganization()} is the download path: an
+ * OpenWebUI export there carries the downloader's organisation base
+ * model instead of the assistant's, since that is the model the
+ * receiving system actually runs.
  */
 final readonly class AssistantExporter
 {
@@ -48,6 +55,53 @@ final readonly class AssistantExporter
      */
     public function export(Assistant $assistant, ?string $targetFormat = null): ExportedConfig
     {
+        return $this->render($assistant, $targetFormat, null);
+    }
+
+    /**
+     * Export `$assistant` for a member of `$organization`.
+     *
+     * An OpenWebUI export carries the organisation's base model verbatim
+     * as `base_model_id`: the value is the receiving system's own model
+     * id, so it is not translated through {@see ModelMap}. Every other
+     * format exports exactly as {@see self::export()} does.
+     *
+     * @param Assistant         $assistant    the assistant to export
+     * @param string|null       $targetFormat target format id, or null for the assistant's own format
+     * @param Organization|null $organization the downloader's organisation, or null when they have none
+     *
+     * @return ExportedConfig the serialised payload plus response metadata and warnings
+     *
+     * @throws \InvalidArgumentException when the source or target format has no adapter
+     * @throws MissingBaseModelException when an OpenWebUI export has no organisation base model to use
+     * @throws \RuntimeException         when the rendered payload fails the target's own validation
+     */
+    public function exportForOrganization(Assistant $assistant, ?string $targetFormat, ?Organization $organization): ExportedConfig
+    {
+        if (!$this->formats->get($targetFormat ?? $assistant->getFramework()) instanceof OpenWebUiAdapter) {
+            return $this->render($assistant, $targetFormat, null);
+        }
+
+        $baseModel = $organization?->getBaseModel() ?? throw new MissingBaseModelException();
+
+        return $this->render($assistant, $targetFormat, $baseModel);
+    }
+
+    /**
+     * Render `$assistant` into `$targetFormat`, optionally pinning the base model.
+     *
+     * @param Assistant   $assistant    the assistant to export
+     * @param string|null $targetFormat target format id, or null for the assistant's own format
+     * @param string|null $baseModelId  a target-native model id written verbatim as the OpenWebUI
+     *                                  `base_model_id`, or null to keep the mapped assistant model
+     *
+     * @return ExportedConfig the serialised payload plus response metadata and warnings
+     *
+     * @throws \InvalidArgumentException when the source or target format has no adapter
+     * @throws \RuntimeException         when the rendered payload fails the target's own validation
+     */
+    private function render(Assistant $assistant, ?string $targetFormat, ?string $baseModelId): ExportedConfig
+    {
         $sourceAdapter = $this->formats->get($assistant->getFramework());
         $targetId = $targetFormat ?? $assistant->getFramework();
         $targetAdapter = $this->formats->get($targetId);
@@ -61,7 +115,12 @@ final readonly class AssistantExporter
                 $this->tagNames($assistant),
             );
 
-        $payload = $targetAdapter->serialize($targetAdapter->canonicalToSource($canonical));
+        $source = $targetAdapter->canonicalToSource($canonical);
+        if (null !== $baseModelId) {
+            $source['base_model_id'] = $baseModelId;
+        }
+
+        $payload = $targetAdapter->serialize($source);
 
         $result = $targetAdapter->validate($payload);
         if (!$result->isValid()) {
@@ -72,7 +131,7 @@ final readonly class AssistantExporter
             $payload,
             $targetAdapter->mediaType(),
             $targetAdapter->fileExtension(),
-            $this->modelWarnings($canonical->baseModel, $targetId),
+            null === $baseModelId ? $this->modelWarnings($canonical->baseModel, $targetId) : [],
         );
     }
 

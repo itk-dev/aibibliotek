@@ -6,7 +6,9 @@ namespace App\Tests\Integration\Controller;
 
 use App\Entity\Assistant;
 use App\Repository\AssistantRepository;
+use App\Repository\OrganizationRepository;
 use App\Repository\UserRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -182,7 +184,7 @@ final class AssistantControllerTest extends WebTestCase
         self::assertSelectorExists('a[href="/assistant/'.$assistant->getId().'/export"][download]');
     }
 
-    // Tests that GET /assistant/{id}/export returns a downloadable array-of-one OpenWebUI model reflecting the entity.
+    // Tests that GET /assistant/{id}/export returns a downloadable array-of-one OpenWebUI model reflecting the entity, with the downloader's organisation base model.
     public function testExportReturnsDownloadableArrayOfOneModel(): void
     {
         $repository = self::getContainer()->get(AssistantRepository::class);
@@ -204,7 +206,8 @@ final class AssistantControllerTest extends WebTestCase
         $entry = $payload[0];
         self::assertIsArray($entry);
         self::assertSame('Borgerservice-vejviser', $entry['name']);
-        self::assertSame($assistant->getLanguageModel(), $entry['base_model_id']);
+        // alice@example.test belongs to Eksempel Kommune, whose fixture base model replaces the assistant's.
+        self::assertSame('eksempel-basismodel', $entry['base_model_id']);
         self::assertIsArray($entry['meta']);
         self::assertSame($assistant->getDescription(), $entry['meta']['description']);
     }
@@ -243,6 +246,44 @@ final class AssistantControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('text/plain', (string) $this->client->getResponse()->headers->get('Content-Type'));
         self::assertNotNull($this->client->getResponse()->headers->get('X-Export-Warning'));
+    }
+
+    // Ensures an OpenWebUI download is blocked with a warning on the assistant page when the organisation has no base model.
+    public function testExportRedirectsWithWarningWhenOrganizationHasNoBaseModel(): void
+    {
+        $this->updateExampleOrganization(static fn ($organization) => $organization->setBaseModel(null));
+        $assistant = $this->fixtureAssistant();
+
+        $this->client->request('GET', '/assistant/'.$assistant->getId().'/export');
+
+        self::assertResponseRedirects('/assistant/'.$assistant->getId());
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('[role="alert"]', 'din organisation ikke har angivet en basismodel');
+    }
+
+    // Ensures a user whose email domain no organisation claims gets the same warning instead of a download.
+    public function testExportRedirectsWithWarningWhenUserHasNoOrganization(): void
+    {
+        $this->updateExampleOrganization(static fn ($organization) => $organization->setEmailDomains(['eksempel.dk']));
+        $assistant = $this->fixtureAssistant();
+
+        $this->client->request('GET', '/assistant/'.$assistant->getId().'/export');
+
+        self::assertResponseRedirects('/assistant/'.$assistant->getId());
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('[role="alert"]', 'din organisation ikke har angivet en basismodel');
+    }
+
+    // Verifies a non-OpenWebUI download still works when the organisation has no base model.
+    public function testNonOpenWebUiExportIgnoresMissingBaseModel(): void
+    {
+        $this->updateExampleOrganization(static fn ($organization) => $organization->setBaseModel(null));
+        $assistant = $this->fixtureAssistant();
+
+        $this->client->request('GET', '/assistant/'.$assistant->getId().'/export?format=ollama');
+
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('text/plain', (string) $this->client->getResponse()->headers->get('Content-Type'));
     }
 
     // Verifies an unknown ?format= returns 404.
@@ -358,5 +399,29 @@ final class AssistantControllerTest extends WebTestCase
         self::getContainer()->get('doctrine.orm.entity_manager')->flush();
 
         return $assistant;
+    }
+
+    /**
+     * The baseline assistant the export tests download.
+     */
+    private function fixtureAssistant(): Assistant
+    {
+        $assistant = self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Borgerservice-vejviser']);
+        self::assertNotNull($assistant);
+
+        return $assistant;
+    }
+
+    /**
+     * Change alice's organisation (Eksempel Kommune) and persist it.
+     *
+     * @param callable(\App\Entity\Organization): mixed $change the mutation to apply
+     */
+    private function updateExampleOrganization(callable $change): void
+    {
+        $organization = self::getContainer()->get(OrganizationRepository::class)->findOneBy(['name' => 'Eksempel Kommune']);
+        self::assertNotNull($organization);
+        $change($organization);
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
     }
 }
