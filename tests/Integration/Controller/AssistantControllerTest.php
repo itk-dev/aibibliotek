@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Controller;
 
+use App\Entity\Assistant;
 use App\Repository\AssistantRepository;
 use App\Repository\OrganizationRepository;
 use App\Repository\UserRepository;
@@ -20,7 +21,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
  * `tests/bootstrap_integration.php` (see `AssistantFixtures`); each
  * test's mutations are rolled back by DAMA at tearDown.
  *
- * The detail page renders three tabs (Beskrivelse / Viden / JSON)
+ * The detail page renders four tabs (Beskrivelse / Viden / Systemprompt / JSON)
  * driven by the `?tab=` query parameter. The tests below walk each
  * one so the tab-partial include paths are covered.
  */
@@ -121,6 +122,7 @@ final class AssistantControllerTest extends WebTestCase
 
         $cases = [
             'viden' => ['heading' => 'Vejledning', 'tabLabel' => 'Viden'],
+            'systemprompt' => ['heading' => 'Systemprompt', 'tabLabel' => 'Systemprompt'],
             'json' => ['heading' => 'Download konfiguration', 'tabLabel' => 'JSON'],
         ];
 
@@ -296,10 +298,113 @@ final class AssistantControllerTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    // Verifies the Beskrivelse tab shows the local adaptations under their own heading when filled in.
+    public function testBeskrivelseShowsLocalAdaptations(): void
+    {
+        $assistant = self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Borgerservice-vejviser']);
+        self::assertNotNull($assistant);
+        $assistant->setLocalAdaptations('Erstat kommunens navn i systemprompten.');
+        self::getContainer()->get('doctrine.orm.entity_manager')->flush();
+
+        $crawler = $this->client->request('GET', '/assistant/'.$assistant->getId());
+
+        self::assertResponseIsSuccessful();
+        $article = $crawler->filter('article')->text();
+        self::assertStringContainsString('Nødvendige lokale tilpasninger', $article);
+        self::assertStringContainsString('Erstat kommunens navn i systemprompten.', $article);
+    }
+
+    // Verifies the Beskrivelse tab omits the local-adaptations section when the field is empty.
+    public function testBeskrivelseOmitsEmptyLocalAdaptations(): void
+    {
+        $assistant = self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Borgerservice-vejviser']);
+        self::assertNotNull($assistant);
+
+        $crawler = $this->client->request('GET', '/assistant/'.$assistant->getId());
+
+        self::assertResponseIsSuccessful();
+        self::assertStringNotContainsString('Nødvendige lokale tilpasninger', $crawler->filter('article')->text());
+    }
+
+    // Verifies the Systemprompt tab shows the stored prompt and links to its download.
+    public function testSystemPromptTabShowsPrompt(): void
+    {
+        $assistant = $this->assistantWithSystemPrompt('Du er en hjælpsom borgerservice-assistent.');
+
+        $crawler = $this->client->request('GET', '/assistant/'.$assistant->getId().'?tab=systemprompt');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('article pre', 'Du er en hjælpsom borgerservice-assistent.');
+        self::assertSelectorExists('a[href="/assistant/'.$assistant->getId().'/system-prompt"]');
+        self::assertStringNotContainsString('ingen systemprompt', $crawler->filter('article')->text());
+    }
+
+    // Verifies the Systemprompt tab shows the empty state and no download link when the config has no prompt.
+    public function testSystemPromptTabEmptyState(): void
+    {
+        $assistant = self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Uden kategorier']);
+        self::assertNotNull($assistant);
+
+        $this->client->request('GET', '/assistant/'.$assistant->getId().'?tab=systemprompt');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('article', 'Denne assistent har ingen systemprompt.');
+        self::assertSelectorNotExists('a[href="/assistant/'.$assistant->getId().'/system-prompt"]');
+    }
+
+    // Tests that GET /assistant/{id}/system-prompt downloads the prompt as a plain-text attachment.
+    public function testSystemPromptDownload(): void
+    {
+        $assistant = $this->assistantWithSystemPrompt("Linje et.\nLinje to — æøå.");
+
+        $this->client->request('GET', '/assistant/'.$assistant->getId().'/system-prompt');
+
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'text/plain; charset=UTF-8');
+        self::assertSame(
+            'attachment; filename=borgerservice-vejviser-systemprompt.txt',
+            $this->client->getResponse()->headers->get('Content-Disposition'),
+        );
+        self::assertSame("Linje et.\nLinje to — æøå.", $this->client->getResponse()->getContent());
+    }
+
+    // Verifies the system-prompt download returns 404 when the assistant has no prompt.
+    public function testSystemPromptDownloadWithoutPromptReturns404(): void
+    {
+        $assistant = self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Uden kategorier']);
+        self::assertNotNull($assistant);
+
+        $this->client->request('GET', '/assistant/'.$assistant->getId().'/system-prompt');
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    /**
+     * Give the Borgerservice-vejviser fixture an OpenWebUI config carrying `$prompt`.
+     *
+     * @param string $prompt the system prompt to store
+     *
+     * @return Assistant the updated, flushed fixture row
+     */
+    private function assistantWithSystemPrompt(string $prompt): Assistant
+    {
+        $assistant = self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Borgerservice-vejviser']);
+        self::assertNotNull($assistant);
+        $assistant->setSourceConfig([
+            'name' => 'Borgerservice-vejviser',
+            'base_model_id' => 'gpt-4o',
+            'params' => ['system' => $prompt],
+            'meta' => ['description' => 'Hjælper sagsbehandlere'],
+        ]);
+        self::getContainer()->get('doctrine.orm.entity_manager')->flush();
+
+        return $assistant;
+    }
+
     /**
      * The baseline assistant the export tests download.
      */
-    private function fixtureAssistant(): \App\Entity\Assistant
+    private function fixtureAssistant(): Assistant
     {
         $assistant = self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Borgerservice-vejviser']);
         self::assertNotNull($assistant);

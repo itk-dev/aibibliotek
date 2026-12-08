@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{#
+    Disclaimer — who owns the shared content. Linked from the footer
+    and the front page, and readable without logging in so it can be
+    consulted before registering.
+
+    The body text is a placeholder until the final wording is written.
+#}
+{% block title %}{{ 'disclaimer.title'|trans({'%brand%': brand_name}) }}{% endblock %}
+
+{% block body %}
+    <twig:Layout:SingleColumn>
+        <section class="grid max-w-3xl gap-6">
+            <twig:PageHeader eyebrow="disclaimer.eyebrow" heading="disclaimer.heading" />
+
+            <div class="grid gap-4 text-base leading-relaxed text-text">
+                {% for paragraph in 'disclaimer.body'|trans|paragraphs %}
+                    <p class="whitespace-pre-wrap">{{ paragraph }}</p>
+                {% endfor %}
+            </div>
+        </section>
+    </twig:Layout:SingleColumn>
+{% endblock %}
