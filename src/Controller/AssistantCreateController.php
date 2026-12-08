@@ -68,7 +68,7 @@ final class AssistantCreateController extends AbstractController
         $flow->handleRequest($request);
         $stepForm = $flow->getStepForm();
 
-        // The transition from `metadata` → `receipt` is the commit
+        // The transition from `confirm` → `receipt` is the commit
         // moment: persist the assistant and stash its id on the
         // DTO. Guarded on `createdAssistantId` so a page refresh
         // in step 3 doesn't re-persist. Step 1's `Assert\Json` and
