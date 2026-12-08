@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Assistant;
 
 use App\Assistant\AssistantCreator;
 use App\Assistant\InvalidAssistantInputException;
+use App\Entity\Assistant;
 use App\Entity\Tag;
 use App\Enum\DataSensitivity;
 use App\Repository\AssistantRepository;
@@ -245,5 +246,22 @@ final class AssistantCreatorTest extends KernelTestCase
 
         self::assertSame('Erstat kommunens navn.', $filled->getLocalAdaptations());
         self::assertNull($blank->getLocalAdaptations());
+    }
+
+    // Verifies create() stores the contact email trimmed, and folds a blank value to null.
+    public function testCreateStoresContactEmail(): void
+    {
+        $create = fn (string $title, string $contactEmail): Assistant => $this->creator->create(
+            $title,
+            'A description',
+            'gpt-4o',
+            'openwebui',
+            [],
+            '{"name":"demo","base_model_id":"gpt-4o"}',
+            contactEmail: $contactEmail,
+        );
+
+        self::assertSame('ai@example.test', $create('With contact', ' ai@example.test ')->getContactEmail());
+        self::assertNull($create('Without contact', '  ')->getContactEmail());
     }
 }

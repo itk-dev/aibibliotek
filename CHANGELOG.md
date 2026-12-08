@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Required contact email (shared mailbox) when sharing or editing an assistant,
+  shown in the details panel
+  ([#292](https://github.com/itk-dev/ai-reolen/issues/292)).
 - Organisations have a base model, set by admins or on the domain manager's new
   "Min organisation" page, where email domains can also be edited
   ([#281](https://github.com/itk-dev/ai-reolen/issues/281)).

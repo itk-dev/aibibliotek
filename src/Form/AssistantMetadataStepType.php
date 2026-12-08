@@ -12,6 +12,7 @@ use App\Repository\OrganizationRepository;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -41,8 +42,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * Field-declaration order below mirrors the on-screen order the
  * template renders: identity (title, tagline) → what the assistant
  * does (description) → what it draws on (knowledge, local
- * adaptations, language model paired with organisation) → how it's
- * classified (tags, data sensitivity).
+ * adaptations) → who to contact → language model paired with
+ * organisation → how it's classified (tags, data sensitivity).
  *
  * @extends AbstractType<\App\Assistant\AssistantDraft>
  */
@@ -125,6 +126,26 @@ final class AssistantMetadataStepType extends AbstractType
                 'required' => false,
                 'empty_data' => '',
                 'attr' => ['class' => self::INPUT_CLASS, 'rows' => 3],
+                'label_attr' => ['class' => self::LABEL_CLASS],
+                'row_attr' => ['class' => self::ROW_CLASS],
+            ])
+            ->add('contactEmail', EmailType::class, [
+                'label' => 'assistant.new.step_metadata.contact_email_label',
+                'help' => 'assistant.new.step_metadata.contact_email_help',
+                'required' => true,
+                'empty_data' => '',
+                'constraints' => [
+                    new Assert\NotBlank(
+                        message: 'assistant.new.step_metadata.contact_email_required',
+                        groups: ['metadata'],
+                    ),
+                    new Assert\Email(
+                        message: 'assistant.new.step_metadata.contact_email_invalid',
+                        groups: ['metadata'],
+                    ),
+                    new Assert\Length(max: 255, groups: ['metadata']),
+                ],
+                'attr' => ['class' => self::INPUT_CLASS, 'maxlength' => 255, 'autocomplete' => 'email'],
                 'label_attr' => ['class' => self::LABEL_CLASS],
                 'row_attr' => ['class' => self::ROW_CLASS],
             ])

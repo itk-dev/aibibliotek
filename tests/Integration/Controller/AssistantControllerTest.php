@@ -424,4 +424,31 @@ final class AssistantControllerTest extends WebTestCase
         $change($organization);
         self::getContainer()->get(EntityManagerInterface::class)->flush();
     }
+
+    // Verifies the details panel links to the contact email with mailto: when one is set.
+    public function testDetailsPanelLinksToContactEmail(): void
+    {
+        $assistant = self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Borgerservice-vejviser']);
+        self::assertNotNull($assistant);
+        $assistant->setContactEmail('borgerservice-ai@example.test');
+        self::getContainer()->get('doctrine.orm.entity_manager')->flush();
+
+        $this->client->request('GET', '/assistant/'.$assistant->getId());
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.layout-content-with-asides dl a[href="mailto:borgerservice-ai@example.test"]', 'borgerservice-ai@example.test');
+    }
+
+    // Verifies the details panel omits the contact row when the assistant has no contact email.
+    public function testDetailsPanelOmitsMissingContactEmail(): void
+    {
+        $assistant = self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Uden kategorier']);
+        self::assertNotNull($assistant);
+
+        $crawler = $this->client->request('GET', '/assistant/'.$assistant->getId());
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('a[href^="mailto:"]');
+        self::assertStringNotContainsString('Kontakt', $crawler->filter('.layout-content-with-asides dl')->text());
+    }
 }
