@@ -11,6 +11,7 @@ use App\Assistant\OpenWebUiModelNormalizer;
 use App\Validator\OpenWebUiConfigValidator;
 use App\Validator\ValidationResult;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
+use Symfony\Component\String\Slugger\AsciiSlugger;
 
 /**
  * {@see FormatAdapter} for the OpenWebUI model export format.
@@ -30,6 +31,7 @@ final readonly class OpenWebUiAdapter implements FormatAdapter
 {
     private const string ID = 'openwebui';
     private const string LABEL = 'Open WebUI';
+    private const string EXPORT_ID_PREFIX = 'aibibliotek';
 
     public function __construct(
         private OpenWebUiConfigValidator $validator,
@@ -165,9 +167,11 @@ final readonly class OpenWebUiAdapter implements FormatAdapter
      * and overlays the editable fields — `name`, `base_model_id`,
      * `meta.description`, `meta.tags` — leaving everything else
      * (params, capabilities, suggestion prompts) as stored. The
-     * instance-specific model `id` is dropped so a download imports as
-     * a new model; this also covers rows stored before the sanitiser
-     * began stripping `id`.
+     * instance-specific model `id` is replaced by one derived from the
+     * name (see {@see self::exportId()}), so a download never carries
+     * the sharing instance's id; this also covers rows stored before
+     * the sanitiser began stripping `id`. The id is the first key, as
+     * in OpenWebUI's own exports.
      *
      * @return array<string, mixed> the OWUI model dict
      */
@@ -175,6 +179,7 @@ final readonly class OpenWebUiAdapter implements FormatAdapter
     {
         $source = $model->sourceExtras[self::ID] ?? [];
         unset($source['id']);
+        $source = ['id' => $this->exportId($model->name)] + $source;
 
         $source['name'] = $model->name;
         $source['base_model_id'] = $this->targetModel($model->baseModel);
@@ -219,6 +224,25 @@ final readonly class OpenWebUiAdapter implements FormatAdapter
         }
 
         return $this->modelMap->toTarget($baseModel, self::ID) ?? $baseModel;
+    }
+
+    /**
+     * Build the model id an export carries.
+     *
+     * The id is `aibibliotek-` followed by the lowercased ASCII slug of
+     * the name (Danish letters transliterated), so the same assistant
+     * always exports with the same, import-safe id. A name that slugs
+     * to nothing yields the bare prefix.
+     *
+     * @param string $name the assistant name
+     *
+     * @return string the export model id, e.g. `aibibliotek-borgerservice-faq`
+     */
+    private function exportId(string $name): string
+    {
+        $slug = new AsciiSlugger('da')->slug($name)->lower()->toString();
+
+        return '' === $slug ? self::EXPORT_ID_PREFIX : self::EXPORT_ID_PREFIX.'-'.$slug;
     }
 
     /**

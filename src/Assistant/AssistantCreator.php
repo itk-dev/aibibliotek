@@ -61,6 +61,7 @@ final readonly class AssistantCreator
      * @param string|null          $tagline              short one-line tagline shown in list views
      * @param string|null          $knowledgeDescription free-form description of the knowledge base the assistant relies on
      * @param DataSensitivity|null $dataSensitivity      classification for the assistant's data
+     * @param string|null          $localAdaptations     what must be replaced in the system prompt before reuse elsewhere
      *
      * @return Assistant the persisted assistant with its id assigned
      *
@@ -77,6 +78,7 @@ final readonly class AssistantCreator
         ?string $tagline = null,
         ?string $knowledgeDescription = null,
         ?DataSensitivity $dataSensitivity = null,
+        ?string $localAdaptations = null,
     ): Assistant {
         // Guard the format id here rather than letting the registry
         // throw a raw InvalidArgumentException: create() is a public
@@ -105,6 +107,7 @@ final readonly class AssistantCreator
             tagline: $this->emptyToNull($tagline),
             knowledgeDescription: $this->emptyToNull($knowledgeDescription),
             dataSensitivity: $dataSensitivity,
+            localAdaptations: $this->emptyToNull($localAdaptations),
         );
         $assistant->setSourceConfig($source);
 

@@ -54,5 +54,12 @@
                 {% endfor %}
             </twig:StepList:List>
         </twig:Box>
+
+        <p class="text-sm text-text-muted">
+            {{ 'frontpage.disclaimer.lead'|trans }}
+            <a class="text-primary underline hover:text-primary-hover" href="{{ path('app_disclaimer') }}">
+                {{- 'frontpage.disclaimer.link'|trans -}}
+            </a>
+        </p>
     </twig:Layout:SingleColumn>
 {% endblock %}

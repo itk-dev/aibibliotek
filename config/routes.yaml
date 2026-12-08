@@ -9,3 +9,12 @@
 
 controllers:
     resource: routing.controllers
+
+# Static page: rendered straight from the template, no controller needed.
+# See https://symfony.com/doc/current/templates.html#rendering-a-template-directly-from-a-route
+app_disclaimer:
+    path: /disclaimer
+    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
+    methods: [GET]
+    defaults:
+        template: disclaimer/index.html.twig
