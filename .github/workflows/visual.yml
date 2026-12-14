@@ -1,0 +1,26 @@
+# Visual regression snapshots, see https://github.com/itk-dev/visual-regression
+name: Visual regression
+
+on:
+  push:
+    branches: ['release/**']
+    tags: ['*.*.*', 'v*.*.*']
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or tag to snapshot (e.g. 1.2.1 or release/1.3.0)
+        required: true
+
+jobs:
+  visual:
+    uses: itk-dev/visual-regression/.github/workflows/snapshot.yml@main
+    permissions:
+      contents: write
+    with:
+      ref: ${{ inputs.ref || github.ref_name }}
+      # Installs the site and loads the default fixture group (site:install
+      # doesn't load fixtures). The frontend network is normally Traefik's.
+      start-command: |
+        docker network create frontend
+        task site:install
+        task console -- doctrine:fixtures:load --group=default --no-interaction
