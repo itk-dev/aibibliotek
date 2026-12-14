@@ -105,6 +105,13 @@
                             {{ 'assistant.detail.meta_knowledge_no'|trans }}
                         {% endif %}
                     </twig:DescriptionList:Item>
+                    {% if assistant.contactEmail %}
+                        <twig:DescriptionList:Item label="assistant.detail.meta_contact_email">
+                            <a class="break-all text-primary underline hover:text-primary-hover" href="mailto:{{ assistant.contactEmail }}">
+                                {{- assistant.contactEmail -}}
+                            </a>
+                        </twig:DescriptionList:Item>
+                    {% endif %}
                     {% if assistant.createdAt %}
                         <twig:DescriptionList:Item label="assistant.detail.meta_created_at">
                             {{ assistant.createdAt|format_date(locale: 'da') }}

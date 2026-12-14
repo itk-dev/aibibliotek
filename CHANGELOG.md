@@ -16,6 +16,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ([#275](https://github.com/itk-dev/ai-reolen/issues/275)).
 - OpenWebUI export carries an `id` of `aibibliotek-` plus the slugged name
   ([#276](https://github.com/itk-dev/ai-reolen/issues/276)).
+- Assistant versions: each uploaded config is kept as a numbered version with an
+  optional change note, listed on a new Versioner tab and downloadable
+  ([#296](https://github.com/itk-dev/ai-reolen/issues/296)).
+- Confirm step before sharing an assistant, with a summary, who it is shared with,
+  and a required no-personal-data confirmation
+  ([#291](https://github.com/itk-dev/ai-reolen/issues/291)).
+- Share step 1 lists what is removed from the uploaded file and links to the disclaimer
+  ([#290](https://github.com/itk-dev/ai-reolen/issues/290)).
+- Required contact email (shared mailbox) when sharing or editing an assistant,
+  shown in the details panel
+  ([#292](https://github.com/itk-dev/ai-reolen/issues/292)).
 - Organisations have a base model, set by admins or on the domain manager's new
   "Min organisation" page, where email domains can also be edited
   ([#281](https://github.com/itk-dev/ai-reolen/issues/281)).
