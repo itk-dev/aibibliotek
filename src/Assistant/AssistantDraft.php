@@ -85,6 +85,13 @@ final class AssistantDraft
     public string $localAdaptations = '';
 
     /**
+     * What changed in the config, typed on step 1 of the edit wizard.
+     * Recorded on the new version when the config differs from the
+     * stored one; ignored otherwise and on the create path.
+     */
+    public string $changeNote = '';
+
+    /**
      * Shared mailbox other organisations can contact about the
      * assistant. Required on step 2; same empty-string-means-unset
      * convention as {@see self::$tagline}.

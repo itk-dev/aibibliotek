@@ -109,6 +109,7 @@ final class AssistantEditController extends AbstractController
                 $draft->knowledgeDescription,
                 $draft->dataSensitivity,
                 $draft->localAdaptations,
+                $draft->changeNote,
                 $draft->contactEmail,
             );
             $draft->createdAssistantId = (string) $updated->getId();
