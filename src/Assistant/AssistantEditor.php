@@ -113,7 +113,6 @@ final readonly class AssistantEditor
             ->setDataSensitivity($dataSensitivity)
             ->setLocalAdaptations($this->emptyToNull($localAdaptations))
             ->setContactEmail($this->emptyToNull($contactEmail))
-            ->setSourceConfig($source)
         ;
 
         // Only a different config is a new version; metadata edits and a
