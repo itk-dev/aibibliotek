@@ -219,6 +219,7 @@ final class AssistantCreateControllerTest extends WebTestCase
         $stepTwo[$taglineField] = 'Kort demo-tagline';
         $sensitivityField = $this->findFieldName($stepTwo->all(), '[dataSensitivity]');
         $stepTwo[$sensitivityField] = 'ordinary_personal';
+        $stepTwo[$this->findFieldName($stepTwo->all(), '[contactEmail]')] = 'ai-assistenter@example.test';
 
         // Advance to step 3 with the pre-filled values.
         $crawler = $this->client->submit($stepTwo);
@@ -281,6 +282,7 @@ final class AssistantCreateControllerTest extends WebTestCase
         $stepTwo[$taglineField] = 'Reset demo tagline';
         $sensitivityField = $this->findFieldName($stepTwo->all(), '[dataSensitivity]');
         $stepTwo[$sensitivityField] = 'ordinary_personal';
+        $stepTwo[$this->findFieldName($stepTwo->all(), '[contactEmail]')] = 'ai-assistenter@example.test';
         $this->client->submit($stepTwo);
 
         // Same session, fresh GET — should land on step 1 again.
@@ -419,6 +421,7 @@ final class AssistantCreateControllerTest extends WebTestCase
         $stepTwo = $crawler->selectButton('assistant_create_flow[navigator][next]')->form();
         $stepTwo[$this->findFieldName($stepTwo->all(), '[tagline]')] = 'Kort tagline';
         $stepTwo[$this->findFieldName($stepTwo->all(), '[dataSensitivity]')] = 'ordinary_personal';
+        $stepTwo[$this->findFieldName($stepTwo->all(), '[contactEmail]')] = 'ai-assistenter@example.test';
         $stepTwo[$this->findFieldName($stepTwo->all(), '[localAdaptations]')] = 'Erstat kommunens navn i systemprompten.';
         $this->client->submit($stepTwo);
 
@@ -426,5 +429,31 @@ final class AssistantCreateControllerTest extends WebTestCase
         $created = self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Adaptations assistant']);
         self::assertNotNull($created);
         self::assertSame('Erstat kommunens navn i systemprompten.', $created->getLocalAdaptations());
+    }
+
+    // Verifies step 2 rejects a missing or invalid contact email with a 422 and saves nothing.
+    public function testStepTwoRejectsMissingOrInvalidContactEmail(): void
+    {
+        $crawler = $this->client->request('GET', '/assistant/new');
+        $stepOne = $crawler->selectButton('assistant_create_flow[navigator][next]')->form();
+        $stepOne[$this->findFieldName($stepOne->all(), '[sourceConfig]')] = json_encode([
+            'name' => 'Contact email assistant',
+            'base_model_id' => 'gpt-4o',
+            'meta' => ['description' => 'Needs a contact'],
+        ], \JSON_THROW_ON_ERROR);
+        $crawler = $this->client->submit($stepOne);
+
+        foreach (['' => 'Angiv en kontakt-e-mail.', 'ikke-en-e-mail' => 'Angiv en gyldig e-mailadresse.'] as $value => $message) {
+            $stepTwo = $crawler->selectButton('assistant_create_flow[navigator][next]')->form();
+            $stepTwo[$this->findFieldName($stepTwo->all(), '[tagline]')] = 'Kort tagline';
+            $stepTwo[$this->findFieldName($stepTwo->all(), '[dataSensitivity]')] = 'ordinary_personal';
+            $stepTwo[$this->findFieldName($stepTwo->all(), '[contactEmail]')] = (string) $value;
+            $crawler = $this->client->submit($stepTwo);
+
+            self::assertResponseStatusCodeSame(422);
+            self::assertStringContainsString($message, $crawler->filter('body')->text(), "contact email \"{$value}\" must be rejected");
+        }
+
+        self::assertNull(self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Contact email assistant']));
     }
 }
