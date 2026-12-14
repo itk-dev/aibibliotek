@@ -93,6 +93,7 @@ final class AssistantCreateController extends AbstractController
                 $draft->knowledgeDescription,
                 $draft->dataSensitivity,
                 $draft->localAdaptations,
+                $draft->contactEmail,
             );
             $draft->createdAssistantId = (string) $assistant->getId();
 
