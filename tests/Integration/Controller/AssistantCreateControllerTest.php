@@ -221,6 +221,7 @@ final class AssistantCreateControllerTest extends WebTestCase
         $stepTwo[$taglineField] = 'Kort demo-tagline';
         $sensitivityField = $this->findFieldName($stepTwo->all(), '[dataSensitivity]');
         $stepTwo[$sensitivityField] = 'ordinary_personal';
+        $stepTwo[$this->findFieldName($stepTwo->all(), '[contactEmail]')] = 'ai-assistenter@example.test';
 
         // Advance through the confirm step with the pre-filled values.
         $crawler = $this->confirmSharing($this->client->submit($stepTwo));
@@ -283,7 +284,8 @@ final class AssistantCreateControllerTest extends WebTestCase
         $stepTwo[$taglineField] = 'Reset demo tagline';
         $sensitivityField = $this->findFieldName($stepTwo->all(), '[dataSensitivity]');
         $stepTwo[$sensitivityField] = 'ordinary_personal';
-        $this->confirmSharing($this->client->submit($stepTwo));
+        $stepTwo[$this->findFieldName($stepTwo->all(), '[contactEmail]')] = 'ai-assistenter@example.test';
+        $this->client->submit($stepTwo);
 
         // Same session, fresh GET — should land on step 1 again.
         $crawler = $this->client->request('GET', '/assistant/new');
@@ -421,6 +423,7 @@ final class AssistantCreateControllerTest extends WebTestCase
         $stepTwo = $crawler->selectButton('assistant_create_flow[navigator][next]')->form();
         $stepTwo[$this->findFieldName($stepTwo->all(), '[tagline]')] = 'Kort tagline';
         $stepTwo[$this->findFieldName($stepTwo->all(), '[dataSensitivity]')] = 'ordinary_personal';
+        $stepTwo[$this->findFieldName($stepTwo->all(), '[contactEmail]')] = 'ai-assistenter@example.test';
         $stepTwo[$this->findFieldName($stepTwo->all(), '[localAdaptations]')] = 'Erstat kommunens navn i systemprompten.';
         $this->confirmSharing($this->client->submit($stepTwo));
 
@@ -430,7 +433,7 @@ final class AssistantCreateControllerTest extends WebTestCase
         self::assertSame('Erstat kommunens navn i systemprompten.', $created->getLocalAdaptations());
     }
 
-    // Verifies step 1 lists what is removed from the file, says knowledge files are never shared, and links to the disclaimer.
+    // Verifies step 1 lists what is removed, warns free text is not cleaned, and links to the disclaimer.
     public function testStepOneExplainsWhatIsRemovedAndLinksToDisclaimer(): void
     {
         $crawler = $this->client->request('GET', '/assistant/new');
@@ -438,7 +441,9 @@ final class AssistantCreateControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $note = $crawler->filter('section [role="note"]')->text();
         self::assertStringContainsString('Det fjerner vi fra filen, før den gemmes', $note);
-        self::assertStringContainsString('alle e-mailadresser', $note);
+        self::assertStringContainsString('Oplysninger om brugeren, der eksporterede assistenten', $note);
+        self::assertStringContainsString('Assistentens interne id', $note);
+        self::assertStringContainsString('renses ikke', $note);
         self::assertStringContainsString('Adgangsrettigheder', $note);
         self::assertStringContainsString('Selve videns- og datafilerne deles aldrig', $note);
         self::assertSelectorExists('section [role="note"] a[href="/disclaimer"]');
@@ -531,5 +536,31 @@ final class AssistantCreateControllerTest extends WebTestCase
         $checkbox->tick();
 
         return $this->client->submit($confirm);
+    }
+
+    // Verifies step 2 rejects a missing or invalid contact email with a 422 and saves nothing.
+    public function testStepTwoRejectsMissingOrInvalidContactEmail(): void
+    {
+        $crawler = $this->client->request('GET', '/assistant/new');
+        $stepOne = $crawler->selectButton('assistant_create_flow[navigator][next]')->form();
+        $stepOne[$this->findFieldName($stepOne->all(), '[sourceConfig]')] = json_encode([
+            'name' => 'Contact email assistant',
+            'base_model_id' => 'gpt-4o',
+            'meta' => ['description' => 'Needs a contact'],
+        ], \JSON_THROW_ON_ERROR);
+        $crawler = $this->client->submit($stepOne);
+
+        foreach (['' => 'Angiv en kontakt-e-mail.', 'ikke-en-e-mail' => 'Angiv en gyldig e-mailadresse.'] as $value => $message) {
+            $stepTwo = $crawler->selectButton('assistant_create_flow[navigator][next]')->form();
+            $stepTwo[$this->findFieldName($stepTwo->all(), '[tagline]')] = 'Kort tagline';
+            $stepTwo[$this->findFieldName($stepTwo->all(), '[dataSensitivity]')] = 'ordinary_personal';
+            $stepTwo[$this->findFieldName($stepTwo->all(), '[contactEmail]')] = (string) $value;
+            $crawler = $this->client->submit($stepTwo);
+
+            self::assertResponseStatusCodeSame(422);
+            self::assertStringContainsString($message, $crawler->filter('body')->text(), "contact email \"{$value}\" must be rejected");
+        }
+
+        self::assertNull(self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Contact email assistant']));
     }
 }

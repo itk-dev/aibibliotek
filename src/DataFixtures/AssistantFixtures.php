@@ -41,6 +41,13 @@ final class AssistantFixtures extends Fixture implements DependentFixtureInterfa
     }
 
     /**
+     * Shared mailbox set on every fixture assistant except the tagless
+     * placeholder, which keeps the "no contact" case reachable. A
+     * reserved `.test` domain so no real inbox is ever addressed.
+     */
+    private const string CONTACT_EMAIL = 'ai-assistenter@example.test';
+
+    /**
      * Per-load de-duplication cache of tag name → managed {@see Tag}.
      *
      * Tags are shared across assistants, so the same name must resolve to
@@ -194,9 +201,9 @@ final class AssistantFixtures extends Fixture implements DependentFixtureInterfa
         ];
 
         // Every detailed row except the tagless placeholder carries an
-        // uploaded config with a system prompt, so the JSON and
-        // Systemprompt tabs have real content; the placeholder keeps the
-        // config-less empty states reachable.
+        // uploaded config with a system prompt and a contact email, so the
+        // tabs and details panel have real content; the placeholder keeps
+        // the empty states reachable.
         $systemPrompts = [
             'Borgerservice-vejviser' => "Du er en juridisk vejviser for sagsbehandlere i Borgerservice i Aarhus Kommune.\n\nNår sagsbehandleren beskriver en borgers situation, skal du:\n1. Foreslå de relevante paragraffer i lov om social service og lov om aktiv socialpolitik.\n2. Angive sagskategori og forslag til næste skridt.\n3. Henvise til kommunens egne vejledninger og praksisnotater, når de er relevante.\n\nSvar kort og præcist på dansk. Du træffer aldrig afgørelser; du giver forslag, som sagsbehandleren selv vurderer. Bed ikke om CPR-nummer eller andre personhenførbare oplysninger.",
             'Mødereferent' => "Du er mødereferent for Københavns Kommune.\n\nDu modtager en transskription af et møde og skriver et struktureret referat med disse afsnit:\n- Deltagere\n- Beslutninger\n- Handlepunkter med ansvarlig og deadline\n- Punkter til opfølgning\n\nSkriv i et neutralt og sagligt sprog. Gengiv ikke ordret, hvad den enkelte deltager har sagt, og tilføj ikke oplysninger, der ikke fremgår af transskriptionen.",
@@ -208,6 +215,7 @@ final class AssistantFixtures extends Fixture implements DependentFixtureInterfa
         foreach ($entries as $assistant) {
             if (isset($systemPrompts[$assistant->getTitle()])) {
                 $assistant->setSourceConfig($this->openWebUiConfig($assistant, $systemPrompts[$assistant->getTitle()]));
+                $assistant->setContactEmail(self::CONTACT_EMAIL);
             }
             FixtureCreators::assign($creators, $assistant, $index++);
             $manager->persist($assistant);
@@ -331,6 +339,7 @@ final class AssistantFixtures extends Fixture implements DependentFixtureInterfa
                 dataSensitivity: $sensitivity,
             );
             $assistant->setSourceConfig($this->openWebUiConfig($assistant, str_replace('%kommune%', $kommune, $topic['systemPrompt'])));
+            $assistant->setContactEmail(self::CONTACT_EMAIL);
             FixtureCreators::assign($creators, $assistant, $index + $i);
             $manager->persist($assistant);
         }

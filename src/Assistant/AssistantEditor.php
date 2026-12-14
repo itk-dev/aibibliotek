@@ -53,7 +53,7 @@ final readonly class AssistantEditor
      * wizard swaps the stored `sourceConfig` in place. Everything
      * else — title, description, model, tags, organization,
      * tagline, knowledge description, data sensitivity, local
-     * adaptations — is written
+     * adaptations, contact email — is written
      * onto the entity via its setters so Doctrine's change tracker
      * emits an UPDATE with only the columns that actually moved.
      *
@@ -69,6 +69,7 @@ final readonly class AssistantEditor
      * @param string|null          $knowledgeDescription free-form description of the knowledge base the assistant relies on
      * @param DataSensitivity|null $dataSensitivity      classification for the assistant's data
      * @param string|null          $localAdaptations     what must be replaced in the system prompt before reuse elsewhere
+     * @param string|null          $contactEmail         shared mailbox other organisations can contact about the assistant
      *
      * @return Assistant the same instance, mutated and flushed
      *
@@ -87,6 +88,7 @@ final readonly class AssistantEditor
         ?string $knowledgeDescription = null,
         ?DataSensitivity $dataSensitivity = null,
         ?string $localAdaptations = null,
+        ?string $contactEmail = null,
     ): Assistant {
         // Same guard-then-validate ordering as AssistantCreator so an
         // unknown format id surfaces as the same form-rendered
@@ -108,6 +110,7 @@ final readonly class AssistantEditor
             ->setKnowledgeDescription($this->emptyToNull($knowledgeDescription))
             ->setDataSensitivity($dataSensitivity)
             ->setLocalAdaptations($this->emptyToNull($localAdaptations))
+            ->setContactEmail($this->emptyToNull($contactEmail))
             ->setSourceConfig($source)
         ;
 
