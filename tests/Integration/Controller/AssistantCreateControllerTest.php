@@ -446,6 +446,7 @@ final class AssistantCreateControllerTest extends WebTestCase
         self::assertStringContainsString('Selve videns- og datafilerne deles aldrig', $note);
         self::assertSelectorExists('section [role="note"] a[href="/disclaimer"]');
     }
+
     // Verifies step 2 rejects a missing or invalid contact email with a 422 and saves nothing.
     public function testStepTwoRejectsMissingOrInvalidContactEmail(): void
     {
