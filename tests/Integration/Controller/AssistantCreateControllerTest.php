@@ -285,7 +285,7 @@ final class AssistantCreateControllerTest extends WebTestCase
         $sensitivityField = $this->findFieldName($stepTwo->all(), '[dataSensitivity]');
         $stepTwo[$sensitivityField] = 'ordinary_personal';
         $stepTwo[$this->findFieldName($stepTwo->all(), '[contactEmail]')] = 'ai-assistenter@example.test';
-        $this->client->submit($stepTwo);
+        $this->confirmSharing($this->client->submit($stepTwo));
 
         // Same session, fresh GET — should land on step 1 again.
         $crawler = $this->client->request('GET', '/assistant/new');
@@ -517,6 +517,7 @@ final class AssistantCreateControllerTest extends WebTestCase
         $stepTwo = $crawler->selectButton('assistant_create_flow[navigator][next]')->form();
         $stepTwo[$this->findFieldName($stepTwo->all(), '[tagline]')] = 'Kort tagline';
         $stepTwo[$this->findFieldName($stepTwo->all(), '[dataSensitivity]')] = 'ordinary_personal';
+        $stepTwo[$this->findFieldName($stepTwo->all(), '[contactEmail]')] = 'ai-assistenter@example.test';
 
         return $this->client->submit($stepTwo);
     }
