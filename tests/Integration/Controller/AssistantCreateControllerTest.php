@@ -428,7 +428,7 @@ final class AssistantCreateControllerTest extends WebTestCase
         self::assertSame('Erstat kommunens navn i systemprompten.', $created->getLocalAdaptations());
     }
 
-    // Verifies step 1 lists what is removed from the file, says knowledge files are never shared, and links to the disclaimer.
+    // Verifies step 1 lists what is removed, warns free text is not cleaned, and links to the disclaimer.
     public function testStepOneExplainsWhatIsRemovedAndLinksToDisclaimer(): void
     {
         $crawler = $this->client->request('GET', '/assistant/new');
@@ -436,7 +436,9 @@ final class AssistantCreateControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $note = $crawler->filter('section [role="note"]')->text();
         self::assertStringContainsString('Det fjerner vi fra filen, før den gemmes', $note);
-        self::assertStringContainsString('alle e-mailadresser', $note);
+        self::assertStringContainsString('Oplysninger om brugeren, der eksporterede assistenten', $note);
+        self::assertStringContainsString('Assistentens interne id', $note);
+        self::assertStringContainsString('renses ikke', $note);
         self::assertStringContainsString('Adgangsrettigheder', $note);
         self::assertStringContainsString('Selve videns- og datafilerne deles aldrig', $note);
         self::assertSelectorExists('section [role="note"] a[href="/disclaimer"]');

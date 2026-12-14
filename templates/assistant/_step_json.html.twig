@@ -9,8 +9,9 @@
     the operator review before submit.
 
     Below the input, a note lists what is removed from the file
-    before it is saved, states that knowledge files are never
-    shared, and links to the disclaimer.
+    before it is saved, warns that free text is not cleaned, states
+    that knowledge files are never shared, and links to the
+    disclaimer.
 #}
 <div class="grid gap-4"
      data-controller="assistant-config-upload"
@@ -64,6 +65,7 @@
                 </li>
             {% endfor %}
         </ul>
+        <p>{{ 'assistant.new.step_json.removed.not_cleaned'|trans }}</p>
         <p>{{ 'assistant.new.step_json.removed.knowledge_files'|trans }}</p>
         <p>
             <a class="text-primary underline hover:text-primary-hover" href="{{ path('app_disclaimer') }}">
