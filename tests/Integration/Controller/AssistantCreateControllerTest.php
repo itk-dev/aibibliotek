@@ -431,6 +431,22 @@ final class AssistantCreateControllerTest extends WebTestCase
         self::assertSame('Erstat kommunens navn i systemprompten.', $created->getLocalAdaptations());
     }
 
+    // Verifies step 1 lists what is removed, warns free text is not cleaned, and links to the disclaimer.
+    public function testStepOneExplainsWhatIsRemovedAndLinksToDisclaimer(): void
+    {
+        $crawler = $this->client->request('GET', '/assistant/new');
+
+        self::assertResponseIsSuccessful();
+        $note = $crawler->filter('section [role="note"]')->text();
+        self::assertStringContainsString('Det fjerner vi fra filen, før den gemmes', $note);
+        self::assertStringContainsString('Oplysninger om brugeren, der eksporterede assistenten', $note);
+        self::assertStringContainsString('Assistentens interne id', $note);
+        self::assertStringContainsString('renses ikke', $note);
+        self::assertStringContainsString('Adgangsrettigheder', $note);
+        self::assertStringContainsString('Selve videns- og datafilerne deles aldrig', $note);
+        self::assertSelectorExists('section [role="note"] a[href="/disclaimer"]');
+    }
+
     // Verifies step 2 rejects a missing or invalid contact email with a 422 and saves nothing.
     public function testStepTwoRejectsMissingOrInvalidContactEmail(): void
     {
