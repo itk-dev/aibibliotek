@@ -13,7 +13,8 @@
 
     Field order narrates the assistant: identity (title, tagline) →
     what it does (description) → what it draws on (knowledge,
-    local adaptations, language model + organisation) → how it's classified (tags,
+    local adaptations) → who to contact (contact email) → (language
+    model + organisation) → how it's classified (tags,
     data sensitivity). Language model and organisation share a
     row on `md:` and up, stack below.
 #}
@@ -49,6 +50,7 @@
     {{ form_row(flow.metadata.description, {label: macros.fieldLabel('description', 'assistant.new.step_metadata.description_label', draft, changed_badge), label_html: true}) }}
     {{ form_row(flow.metadata.knowledgeDescription) }}
     {{ form_row(flow.metadata.localAdaptations) }}
+    {{ form_row(flow.metadata.contactEmail) }}
 
     <div class="grid gap-4 md:grid-cols-2">
         {# `content-start` on each column pins the inner grid's tracks #}

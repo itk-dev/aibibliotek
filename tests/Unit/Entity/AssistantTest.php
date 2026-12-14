@@ -145,4 +145,17 @@ final class AssistantTest extends TestCase
         self::assertSame($assistant, $assistant->setLocalAdaptations('Erstat telefonnummeret.'));
         self::assertSame('Erstat telefonnummeret.', $assistant->getLocalAdaptations());
     }
+
+    // Verifies contactEmail defaults to null, is set through the constructor, and its setter mutates and returns `$this`.
+    public function testContactEmailAccessors(): void
+    {
+        self::assertNull(new Assistant('t', 'd', 'lm', 'fw')->getContactEmail());
+
+        $constructed = new Assistant('t', 'd', 'lm', 'fw', contactEmail: 'ai@example.test');
+        self::assertSame('ai@example.test', $constructed->getContactEmail());
+
+        $assistant = new Assistant('t', 'd', 'lm', 'fw');
+        self::assertSame($assistant, $assistant->setContactEmail('kontakt@example.test'));
+        self::assertSame('kontakt@example.test', $assistant->getContactEmail());
+    }
 }

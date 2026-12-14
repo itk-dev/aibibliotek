@@ -483,4 +483,29 @@ final class AssistantEditControllerTest extends WebTestCase
         self::assertNotNull($reloaded);
         self::assertSame('Erstat kommunens navn og telefonnummer.', $reloaded->getLocalAdaptations());
     }
+
+    // Verifies step 2 of the edit wizard is prefilled with the stored contact email and saves the edited value.
+    public function testStepTwoEditsContactEmail(): void
+    {
+        $alice = $this->userByEmail(UserFixtures::ALICE_EMAIL);
+        $assistant = $this->assistantOwnedBy($alice);
+        $assistant->setContactEmail('gammel@example.test');
+        self::getContainer()->get('doctrine.orm.entity_manager')->flush();
+        $assistantId = $assistant->getId();
+        $this->client->loginUser($alice);
+
+        $crawler = $this->client->request('GET', '/assistant/'.$assistantId.'/edit');
+        $crawler = $this->client->submit($crawler->selectButton('assistant_create_flow[navigator][next]')->form());
+
+        $stepTwo = $crawler->selectButton('assistant_create_flow[navigator][next]')->form();
+        $field = $this->findFieldName($stepTwo, '[contactEmail]');
+        self::assertSame('gammel@example.test', $this->fieldValue($stepTwo, $field));
+        $stepTwo[$field] = 'ny@example.test';
+        $this->client->submit($stepTwo);
+
+        self::assertResponseIsSuccessful();
+        $reloaded = self::getContainer()->get(AssistantRepository::class)->find($assistantId);
+        self::assertNotNull($reloaded);
+        self::assertSame('ny@example.test', $reloaded->getContactEmail());
+    }
 }
