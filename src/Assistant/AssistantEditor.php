@@ -50,13 +50,12 @@ final readonly class AssistantEditor
      *
      * The raw config is re-parsed through the current framework's
      * adapter, so replacing the pasted JSON on step 1 of the edit
-     * wizard swaps the stored `sourceConfig` in place and records it as
-     * a new version (with `$changeNote`); an unchanged config records
-     * nothing. Everything else — title, description, model, tags,
-     * organization, tagline, knowledge description, data sensitivity,
-     * local adaptations — is written onto the entity via its setters so
-     * Doctrine's change tracker emits an UPDATE with only the columns
-     * that actually moved.
+     * wizard swaps the stored `sourceConfig` in place. Everything
+     * else — title, description, model, tags, organization,
+     * tagline, knowledge description, data sensitivity, local
+     * adaptations, contact email — is written
+     * onto the entity via its setters so Doctrine's change tracker
+     * emits an UPDATE with only the columns that actually moved.
      *
      * @param Assistant            $assistant            the persisted row to mutate in place
      * @param string               $title                title of the assistant
@@ -71,6 +70,7 @@ final readonly class AssistantEditor
      * @param DataSensitivity|null $dataSensitivity      classification for the assistant's data
      * @param string|null          $localAdaptations     what must be replaced in the system prompt before reuse elsewhere
      * @param string|null          $changeNote           what changed in the config, recorded on the new version when the config changed
+     * @param string|null          $contactEmail         shared mailbox other organisations can contact about the assistant
      *
      * @return Assistant the same instance, mutated and flushed
      *
@@ -90,6 +90,7 @@ final readonly class AssistantEditor
         ?DataSensitivity $dataSensitivity = null,
         ?string $localAdaptations = null,
         ?string $changeNote = null,
+        ?string $contactEmail = null,
     ): Assistant {
         // Same guard-then-validate ordering as AssistantCreator so an
         // unknown format id surfaces as the same form-rendered
@@ -111,6 +112,8 @@ final readonly class AssistantEditor
             ->setKnowledgeDescription($this->emptyToNull($knowledgeDescription))
             ->setDataSensitivity($dataSensitivity)
             ->setLocalAdaptations($this->emptyToNull($localAdaptations))
+            ->setContactEmail($this->emptyToNull($contactEmail))
+            ->setSourceConfig($source)
         ;
 
         // Only a different config is a new version; metadata edits and a

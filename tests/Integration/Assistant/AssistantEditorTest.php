@@ -191,4 +191,22 @@ final class AssistantEditorTest extends KernelTestCase
         self::assertSame('Erstat kontaktoplysningerne.', $update(' Erstat kontaktoplysningerne. ')->getLocalAdaptations());
         self::assertNull($update('')->getLocalAdaptations());
     }
+
+    // Verifies update() stores the contact email, and clearing the field folds it back to null.
+    public function testUpdateStoresAndClearsContactEmail(): void
+    {
+        $update = fn (string $contactEmail): Assistant => $this->editor->update(
+            $this->baseline(),
+            'Borgerservice-vejviser',
+            'A description',
+            'gpt-4o',
+            'openwebui',
+            [],
+            '{"name":"demo","base_model_id":"gpt-4o"}',
+            contactEmail: $contactEmail,
+        );
+
+        self::assertSame('kontakt@example.test', $update(' kontakt@example.test ')->getContactEmail());
+        self::assertNull($update('')->getContactEmail());
+    }
 }
