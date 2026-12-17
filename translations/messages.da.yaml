@@ -13,6 +13,7 @@ layout:
     footer:
         caption_html: 'Forhåndsvisning · ingen data endnu · designet følger <a class="text-primary no-underline hover:text-primary-hover" href="%link%">prototype-mockuppet</a>'
         about_link: "Om projektet"
+        disclaimer_link: "Ansvarsfraskrivelse"
 
 nav:
     menu_label: "Hovedmenu"
@@ -27,6 +28,7 @@ nav:
         profile_edit: "Redigér profil"
         logout: "Log ud"
         admin_organization: "Administrér organisationer"
+        admin_my_organization: "Min organisation"
         admin_users: "Administrér brugere"
         admin_assistants: "Organisationens assistenter"
         admin_settings: "Indstillinger"
@@ -34,7 +36,7 @@ nav:
 search:
     legend: "Find en assistent"
     submit: "Søg"
-    placeholder: "Søg efter borgerservice, referat, journalisering…"
+    placeholder: "Søg efter assistent…"
 
 tag:
     badge_default: "snart"
@@ -109,6 +111,8 @@ admin:
             email_domains_help: 'Ét domæne per linje (fx "aarhus.dk").'
             default_framework_label: "Standard-framework"
             default_framework_help: "Framework som nye assistenter i denne organisation som standard oprettes med."
+            base_model_label: "Basismodel"
+            base_model_help: "ID på den sprogmodel, organisationens eget system bruger (fx i OpenWebUI). Bruges, når medarbejdere downloader en assistent."
         action:
             new: "Opret organisation"
             edit: "Redigér"
@@ -121,6 +125,10 @@ admin:
             created: "Organisationen er oprettet."
             updated: "Ændringerne er gemt."
             deleted: "Organisationen er slettet."
+    my_organization:
+        title: "Min organisation – %brand%"
+        heading: "Min organisation"
+        no_organization: "Din e-mailadresse hører ikke til en organisation. Kontakt en administrator."
     assistants:
         title: "Organisationens assistenter – %brand%"
         eyebrow: "Administration"
@@ -433,17 +441,24 @@ assistant:
         framework_label: "Framework"
         language_model_label: "Sprogmodel"
         tags_heading: "Tags"
+        local_adaptations_heading: "Nødvendige lokale tilpasninger"
         experimental: "eksperimentel"
         tabs_label: "Assistentdetaljer"
         tab:
             beskrivelse: "Beskrivelse"
             viden: "Viden"
+            systemprompt: "Systemprompt"
             json: "JSON"
+            versioner: "Versioner"
         meta_heading: "Detaljer"
         meta_origin: "Oprindelseskommune"
         meta_language_model: "Sprogmodel"
         meta_framework: "Rammeværk"
         meta_sensitivity: "Datafølsomhed"
+        meta_knowledge: "Vejledning"
+        meta_knowledge_yes: "Ja"
+        meta_knowledge_no: "Nej"
+        meta_contact_email: "Kontakt"
         meta_created_at: "Dato oprettet"
         meta_updated_at: "Dato opdateret"
         no_organization: "Ingen tilknyttet organisation"
@@ -454,16 +469,52 @@ assistant:
             edit: "Rediger assistent"
         flash:
             deleted: "Assistenten er slettet."
+            missing_base_model: "Assistenten kan ikke downloades, fordi din organisation ikke har angivet en basismodel. Kontakt en administrator for din organisation."
         viden:
             heading: "Vejledning"
             intro: "Selve videns- og datafilerne kan ikke deles mellem kommuner. Hver kommune leverer sit eget grundlag efter denne vejledning."
             empty: "Denne assistent har endnu ingen vejledning."
+        systemprompt:
+            heading: "Systemprompt"
+            lead: "Læs assistentens systemprompt, eller download den som tekstfil uden resten af konfigurationen."
+            download: "Download systemprompt"
+            empty: "Denne assistent har ingen systemprompt."
+        viden_notice:
+            heading: "Assistenten skal bruge jeres egne data"
+            body: "Videns- og datafilerne deles ikke. Se hvilke data I selv skal levere under"
+            link: "Viden"
         json:
             heading: "Download konfiguration"
             lead: "Download assistentens konfiguration som OpenWebUI-JSON og importér den i din egen OpenWebUI."
             empty: "Ingen konfiguration gemt for denne assistent."
-        placeholder_versions: "Versionsvalg kommer senere."
+        versions:
+            heading: "Versioner"
+            lead: "Hver gang en ny konfiguration uploades, gemmes den som en ny version. Ændringer af beskrivelse og andre oplysninger giver ikke en ny version."
+            empty: "Der er endnu ikke uploadet en konfiguration til denne assistent."
+            number: "Version %number%"
+            latest: "Nyeste"
+            unknown_uploader: "Ukendt"
+            no_change_note: "Ingen beskrivelse af ændringer"
+            view: "Vis"
+            columns:
+                number: "Version"
+                date: "Dato"
+                uploader: "Uploadet af"
+                change_note: "Hvad er ændret"
+                actions: "Handlinger"
         placeholder_body: "Indholdet for dette faneblad tilføjes, når det pågældende felt er en del af assistentens datamodel."
+    version:
+        title: "Version %number% af %title% – %brand%"
+        eyebrow: "Version"
+        not_latest: "Du ser version %number%. Den nyeste er version %latest%."
+        go_to_latest: "Gå til nyeste version"
+        change_note_heading: "Hvad er ændret"
+        config_heading: "Download konfiguration"
+        meta_heading: "Version"
+        meta_number: "Versionsnummer"
+        meta_date: "Uploadet"
+        meta_uploader: "Uploadet af"
+        back: "Tilbage til versioner"
     new:
         title: "Del assistent – %brand%"
         eyebrow: "Del assistent"
@@ -483,6 +534,16 @@ assistant:
             config_validating: "Validerer konfiguration…"
             config_valid: "Konfigurationen er gyldig."
             config_invalid: "Konfigurationen er ugyldig:"
+            removed:
+                heading: "Det fjerner vi fra filen, før den gemmes"
+                user: "Oplysninger om brugeren, der eksporterede assistenten"
+                ids: "Assistentens interne id"
+                access: "Adgangsrettigheder og grupper"
+                timestamps: "Tidsstempler for oprettelse og ændring"
+                knowledge: "Henvisninger til videnssamlinger"
+                not_cleaned: "Teksten i systemprompten, beskrivelserne og eventuelle værktøjsdefinitioner renses ikke. Tjek selv, at den ikke indeholder e-mailadresser eller andre lokale oplysninger."
+                knowledge_files: "Selve videns- og datafilerne deles aldrig — kun konfigurationen og systemprompten."
+                disclaimer_link: "Læs ansvarsfraskrivelsen"
         step_metadata:
             rail_label: "Gennemgang"
             rail_hint: "Ret og bekræft foreslåede metadata"
@@ -496,6 +557,10 @@ assistant:
             tagline_help: "Én linje der kort forklarer, hvad assistenten bruges til."
             knowledge_description_label: "Videns- og datagrundlag"
             knowledge_description_help: "Beskriv hvilke kilder eller data assistenten trækker på."
+            local_adaptations_label: "Nødvendige lokale tilpasninger"
+            contact_email_label: "Kontakt-e-mail (fælles postkasse)"
+            contact_email_help: "En fælles postkasse, som andre kommuner kan skrive til om assistenten. Brug ikke en personlig e-mailadresse."
+            local_adaptations_help: "Beskriv, hvad der skal erstattes i systemprompten, fx kommunens navn eller kontaktoplysninger."
             organization_label: "Organisation"
             organization_help: "Organisationen der deler assistenten. Vælges automatisk ud fra din e-mail-adresse — ret hvis en anden organisation deler."
             organization_placeholder: "Vælg organisation …"
@@ -506,6 +571,19 @@ assistant:
             tags_help: "Komma-separeret. Fx borgerservice, jura."
             experimental_notice: "%format% er et eksperimentelt format. Import og download er endnu ikke manuelt testet, så kontrollér resultatet før du deler."
             changed_badge: "Ændret"
+        step_confirm:
+            rail_label: "Bekræft"
+            rail_hint: "Se hvad der deles, og bekræft"
+            heading: "Bekræft deling"
+            lead: 'Assistenten er ikke delt endnu. Tjek oplysningerne herunder, og tryk på "Del assistent" for at dele den.'
+            summary_title: "Titel"
+            summary_organization: "Organisation"
+            summary_sensitivity: "Datafølsomhed"
+            summary_system_prompt: "Systemprompt"
+            audience_heading: "Hvem bliver der delt med?"
+            audience_body: "Assistenten bliver synlig for alle med login til AI-biblioteket — medarbejdere i de deltagende kommuner og myndigheder — som kan læse og downloade konfigurationen og systemprompten."
+            knowledge_files: "Videns- og datafilerne deles ikke. Andre kommuner skal selv levere de data, som vejledningen beskriver."
+            confirm_label: "Jeg bekræfter, at systemprompten og beskrivelserne ikke indeholder personoplysninger eller fortrolige oplysninger, og at jeg må dele assistenten."
         step_receipt:
             rail_label: "Kvittering"
             rail_hint: "Permalink til din assistent"
@@ -519,15 +597,20 @@ assistant:
             next: "Næste trin"
             finish: "Afslut"
             share_another: "Del en til"
+            to_confirm: "Videre til bekræftelse"
+            share: "Del assistent"
         responsibility:
             heading: "Ansvar"
             body: "Du har som deler ansvaret for, at assistenten kan deles, og at det beskrevne datagrundlag ikke indeholder data, der ikke må deles. Selve videns- og datafiler deles ikke — kun konfiguration og vejledning der beskriver hvilke data du selv skal levere."
+            data: "Systemprompt, beskrivelser og vejledning må ikke indeholde personoplysninger (fx navne, CPR-numre, sagsoplysninger) eller fortrolige oplysninger. Skriv generelt, så andre kommuner kan bruge assistenten med deres egne data."
     edit:
         title: "Rediger assistent – %brand%"
         eyebrow: "Rediger assistent"
         heading: 'Rediger "%title%"'
         step_json:
             rail_label: "Ret konfiguration"
+            change_note_label: "Hvad er ændret? (valgfrit)"
+            change_note_help: "Hvis du indsætter en ny konfiguration, gemmes den som en ny version. Skriv kort, hvad der er ændret, så andre kan se det i versionslisten."
         step_receipt:
             rail_label: "Kvittering"
             rail_hint: "Ændringer gemt"
@@ -557,6 +640,9 @@ assistant:
 
 frontpage:
     title: "%brand% – forhåndsvisning"
+    disclaimer:
+        lead: "Indholdet i biblioteket ejes af de myndigheder, der deler det."
+        link: "Læs ansvarsfraskrivelsen"
     hero:
         eyebrow: "Del & download · dansk offentlig AI"
         heading_html: 'Et fælles bibliotek over <em class="italic text-primary">kommunale</em> AI-assistenter.'
@@ -583,6 +669,18 @@ frontpage:
         "4":
             lead: "Tilpas lokalt"
             body: " – importér i din egen OpenWebUI, tilføj kommunens viden og tag den i brug."
+
+disclaimer:
+    title: "Ansvarsfraskrivelse – %brand%"
+    eyebrow: "Om indholdet"
+    heading: "Ansvarsfraskrivelse"
+    # Placeholder until the final text is written.
+    body: |-
+        OS2ai ejer ikke indholdet i biblioteket. Assistenter, beskrivelser og vejledninger deles af de enkelte myndigheder, som selv har ansvaret for det, de deler.
+
+        Den, der henter en assistent, har ansvaret for at vurdere og tilpasse den, før den tages i brug.
+
+        Denne tekst er en foreløbig pladsholder og bliver erstattet af den endelige ansvarsfraskrivelse.
 
 auth:
     email_confirmation:

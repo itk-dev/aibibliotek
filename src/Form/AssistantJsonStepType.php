@@ -92,6 +92,18 @@ final class AssistantJsonStepType extends AbstractType
             'label_attr' => ['class' => self::LABEL_CLASS],
             'row_attr' => ['class' => self::ROW_CLASS],
         ]);
+
+        // Only rendered by the edit wizard; the share wizard marks it
+        // rendered without showing it, so it submits as empty there.
+        $builder->add('changeNote', TextareaType::class, [
+            'label' => 'assistant.edit.step_json.change_note_label',
+            'help' => 'assistant.edit.step_json.change_note_help',
+            'required' => false,
+            'empty_data' => '',
+            'attr' => ['class' => self::INPUT_CLASS, 'rows' => 2],
+            'label_attr' => ['class' => self::LABEL_CLASS],
+            'row_attr' => ['class' => self::ROW_CLASS],
+        ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

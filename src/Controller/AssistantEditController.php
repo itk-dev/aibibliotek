@@ -108,6 +108,9 @@ final class AssistantEditController extends AbstractController
                 $draft->tagline,
                 $draft->knowledgeDescription,
                 $draft->dataSensitivity,
+                $draft->localAdaptations,
+                $draft->changeNote,
+                $draft->contactEmail,
             );
             $draft->createdAssistantId = (string) $updated->getId();
             $stepForm->getConfig()->getDataStorage()->save($draft);
@@ -212,6 +215,8 @@ final class AssistantEditController extends AbstractController
         $draft->tagline = $assistant->getTagline() ?? '';
         $draft->knowledgeDescription = $assistant->getKnowledgeDescription() ?? '';
         $draft->dataSensitivity = $assistant->getDataSensitivity();
+        $draft->localAdaptations = $assistant->getLocalAdaptations() ?? '';
+        $draft->contactEmail = $assistant->getContactEmail() ?? '';
         $draft->sourceConfig = json_encode(
             $assistant->getSourceConfig() ?? new \stdClass(),
             \JSON_THROW_ON_ERROR | \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES,

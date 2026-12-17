@@ -108,3 +108,31 @@ services:
             - dev
         volumes:
             - ./:/work
+
+    # Visual regression screenshots, run through `task visual:update` or
+    # `task visual:test`, which set PLAYWRIGHT_VERSION from
+    # tests/visual/package.json. Not ":?": compose interpolates every service,
+    # so a required variable would break all other compose commands.
+    playwright:
+        image: mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION:-set-by-task-visual}-noble
+        # The same rendering on Apple Silicon Macs as in CI.
+        platform: linux/amd64
+        profiles:
+            - test
+        # Recommended for Chromium by https://playwright.dev/docs/docker: the
+        # default 64 MB /dev/shm makes it crash, and init reaps its processes.
+        ipc: host
+        init: true
+        # The Playwright image has no "deploy" user; uid 1000 is "ubuntu" there.
+        user: "1000:1000"
+        working_dir: /project/tests/visual
+        environment:
+            BASE_URL: http://nginx:8080
+            # npm needs a writable home; the user has none in the image.
+            HOME: /tmp
+        networks:
+            - app
+        depends_on:
+            - nginx
+        volumes:
+            - .:/project

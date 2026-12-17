@@ -134,7 +134,7 @@ final class OpenWebUiAdapterTest extends TestCase
         self::assertSame([], $canonical->conversationStarters);
     }
 
-    // Verifies canonicalToSource() overlays edits on the preserved source, drops the instance id, and serialize() wraps array-of-one.
+    // Verifies canonicalToSource() overlays edits on the preserved source, replaces the instance id with the export id, and serialize() wraps array-of-one.
     public function testCanonicalToSourceAndSerialiseRoundTrip(): void
     {
         $stored = [
@@ -156,6 +156,7 @@ final class OpenWebUiAdapterTest extends TestCase
         $rebuilt = $adapter->canonicalToSource($edited);
 
         self::assertSame([
+            'id' => 'aibibliotek-edited-title',
             'name' => 'Edited title',
             'base_model_id' => 'gpt-4o-mini',
             'params' => ['system' => 'System prompt'],
@@ -176,10 +177,20 @@ final class OpenWebUiAdapterTest extends TestCase
         $model = new CanonicalModel(name: 'Only columns', description: 'A description', baseModel: 'gpt-4o', tags: ['x']);
 
         self::assertSame([
+            'id' => 'aibibliotek-only-columns',
             'name' => 'Only columns',
             'base_model_id' => 'gpt-4o',
             'meta' => ['description' => 'A description', 'tags' => [['name' => 'x']]],
         ], $this->adapter()->canonicalToSource($model));
+    }
+
+    // Verifies the export id transliterates Danish letters and falls back to the bare prefix when the name slugs to nothing.
+    public function testCanonicalToSourceExportIdSlugging(): void
+    {
+        $adapter = $this->adapter();
+
+        self::assertSame('aibibliotek-aeldrepleje-ol-al', $adapter->canonicalToSource(new CanonicalModel(name: 'Ældrepleje: Øl & Ål!'))['id']);
+        self::assertSame('aibibliotek', $adapter->canonicalToSource(new CanonicalModel(name: ''))['id']);
     }
 
     // Verifies canonicalToSource() null-coalesces a null base model and description to empty strings.

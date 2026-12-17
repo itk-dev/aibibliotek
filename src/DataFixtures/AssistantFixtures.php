@@ -41,6 +41,13 @@ final class AssistantFixtures extends Fixture implements DependentFixtureInterfa
     }
 
     /**
+     * Shared mailbox set on every fixture assistant except the tagless
+     * placeholder, which keeps the "no contact" case reachable. A
+     * reserved `.test` domain so no real inbox is ever addressed.
+     */
+    private const string CONTACT_EMAIL = 'ai-assistenter@example.test';
+
+    /**
      * Per-load de-duplication cache of tag name → managed {@see Tag}.
      *
      * Tags are shared across assistants, so the same name must resolve to
@@ -193,7 +200,43 @@ final class AssistantFixtures extends Fixture implements DependentFixtureInterfa
             ),
         ];
 
+        // Every detailed row except the tagless placeholder carries an
+        // uploaded config with a system prompt and a contact email, so the
+        // tabs and details panel have real content; the placeholder keeps
+        // the empty states reachable.
+        $systemPrompts = [
+            'Borgerservice-vejviser' => "Du er en juridisk vejviser for sagsbehandlere i Borgerservice i Aarhus Kommune.\n\nNår sagsbehandleren beskriver en borgers situation, skal du:\n1. Foreslå de relevante paragraffer i lov om social service og lov om aktiv socialpolitik.\n2. Angive sagskategori og forslag til næste skridt.\n3. Henvise til kommunens egne vejledninger og praksisnotater, når de er relevante.\n\nSvar kort og præcist på dansk. Du træffer aldrig afgørelser; du giver forslag, som sagsbehandleren selv vurderer. Bed ikke om CPR-nummer eller andre personhenførbare oplysninger.",
+            'Mødereferent' => "Du er mødereferent for Københavns Kommune.\n\nDu modtager en transskription af et møde og skriver et struktureret referat med disse afsnit:\n- Deltagere\n- Beslutninger\n- Handlepunkter med ansvarlig og deadline\n- Punkter til opfølgning\n\nSkriv i et neutralt og sagligt sprog. Gengiv ikke ordret, hvad den enkelte deltager har sagt, og tilføj ikke oplysninger, der ikke fremgår af transskriptionen.",
+            'Journaliseringsassistent' => "Du hjælper medarbejdere i Odense Kommune med at journalisere dokumenter korrekt.\n\nUd fra dokumentets indhold foreslår du:\n- et journalplan-nummer efter KL's Journalplan og kommunens egen klassifikationsstruktur\n- en kort og sigende sagsoverskrift\n\nBegrund hvert forslag med én sætning. Hvis du er i tvivl, så giv op til tre alternativer i prioriteret rækkefølge.",
+            'Skole- og dagtilbudssvar' => "Du skriver udkast til svar på henvendelser fra forældre om skole og dagtilbud i Vejle Kommune.\n\nSvaret skal:\n- være venligt, klart og i et let forståeligt sprog\n- bygge på kommunens vejledninger og gældende lovgivning\n- slutte med kildehenvisninger, så medarbejderen kan tjekke baggrunden\n\nDu skriver kun udkast. En medarbejder læser altid svaret igennem, før det sendes.",
+            'Tilsynsrapport-assistent' => "Du analyserer tilsynsrapporter fra plejehjem i Aalborg Kommune.\n\nFor hver rapport skal du:\n1. Fremhæve afvigelser og påbud.\n2. Beskrive udviklingen siden forrige tilsyn.\n3. Sammenligne med kommune- og landsgennemsnittet ud fra Styrelsen for Patientsikkerheds tilsynsdata.\n4. Foreslå fokusområder til næste tilsyn.\n\nNævn aldrig navngivne beboere eller medarbejdere i dit svar.",
+        ];
+
+        // A couple of rows were re-uploaded with a revised prompt, so the
+        // Versioner tab and the "not the newest version" banner have
+        // something to show. Each entry is an earlier prompt, oldest first,
+        // followed by the change note of the upload that replaced it.
+        $earlierPrompts = [
+            'Borgerservice-vejviser' => [
+                ["Du er en juridisk vejviser for sagsbehandlere i Borgerservice i Aarhus Kommune.\n\nForeslå de relevante paragraffer i lov om social service ud fra borgerens situation. Svar kort og præcist på dansk.", 'Tilføjet lov om aktiv socialpolitik og kommunens praksisnotater. Præciseret, at assistenten ikke træffer afgørelser.'],
+            ],
+            'Mødereferent' => [
+                ['Du er mødereferent. Skriv et kort referat af mødet ud fra transskriptionen.', 'Referatet har nu faste afsnit for deltagere, beslutninger og handlepunkter.'],
+                ["Du er mødereferent for Københavns Kommune.\n\nDu modtager en transskription af et møde og skriver et struktureret referat med disse afsnit:\n- Deltagere\n- Beslutninger\n- Handlepunkter med ansvarlig og deadline", 'Tilføjet afsnit om punkter til opfølgning og krav om neutralt sprog.'],
+            ],
+        ];
+
         foreach ($entries as $assistant) {
+            $note = null;
+            foreach ($earlierPrompts[$assistant->getTitle()] ?? [] as [$prompt, $nextNote]) {
+                $this->uploadConfig($assistant, $prompt, $note, $creators, $index);
+                $note = $nextNote;
+            }
+            if (isset($systemPrompts[$assistant->getTitle()])) {
+                $this->uploadConfig($assistant, $systemPrompts[$assistant->getTitle()], $note, $creators, $index);
+                $assistant->setSourceConfig($this->openWebUiConfig($assistant, $systemPrompts[$assistant->getTitle()]));
+                $assistant->setContactEmail(self::CONTACT_EMAIL);
+            }
             FixtureCreators::assign($creators, $assistant, $index++);
             $manager->persist($assistant);
         }
@@ -216,36 +259,43 @@ final class AssistantFixtures extends Fixture implements DependentFixtureInterfa
                 'title' => 'HR-håndbog assistent',
                 'description' => 'Slår op i kommunens personalehåndbog og besvarer spørgsmål om ferie, sygdomsregler og overenskomster med citater fra kilden.',
                 'tags' => ['hr', 'personale'],
+                'systemPrompt' => 'Du besvarer medarbejderes spørgsmål om personaleforhold i %kommune%. Byg dine svar på kommunens personalehåndbog og de gældende overenskomster, og citér det afsnit, du bygger på. Henvis til HR, når et spørgsmål handler om en konkret medarbejders forhold.',
             ],
             [
                 'title' => 'Indkøbsguide',
                 'description' => 'Hjælper indkøbsansvarlige med at finde gældende rammeaftaler, foreslå relevante leverandører og generere udkast til rekvisitioner.',
                 'tags' => ['indkøb', 'udbud'],
+                'systemPrompt' => 'Du hjælper indkøbsansvarlige i %kommune% med at finde gældende rammeaftaler og foreslå leverandører. Når du foreslår en rekvisition, så angiv rammeaftalen og de vigtigste vilkår. Gør opmærksom på, når et køb kan kræve et udbud.',
             ],
             [
                 'title' => 'Politisk dagsorden-resumé',
                 'description' => 'Læser udvalgs- og byrådsdagsordener og leverer letlæste resuméer med beslutningspunkter, høringssvar og baggrundsmateriale.',
                 'tags' => ['politik', 'dagsorden'],
+                'systemPrompt' => 'Du laver letlæste resuméer af dagsordener fra udvalg og byråd i %kommune%. Angiv for hvert punkt, hvad der skal besluttes, indstillingen og eventuelle høringssvar. Vær politisk neutral, og vurdér ikke forslagene.',
             ],
             [
                 'title' => 'Forvaltningsret-vejviser',
                 'description' => 'Vejleder sagsbehandlere i forvaltningsrettens grundprincipper med praksisnotater og henvisninger til relevante lovparagraffer.',
                 'tags' => ['jura', 'sagsbehandling'],
+                'systemPrompt' => 'Du vejleder sagsbehandlere i %kommune% i forvaltningsrettens grundprincipper: partshøring, begrundelse, aktindsigt og notatpligt. Henvis til de relevante paragraffer i forvaltningsloven og offentlighedsloven. Du giver vejledning, ikke afgørelser.',
             ],
             [
                 'title' => 'Sundhedsfaglig sparring',
                 'description' => 'Faglig sparringspartner for hjemmeplejen — kvalitetssikrer plejeplaner og foreslår dokumentationsforbedringer ud fra Sundhedsstyrelsens retningslinjer.',
                 'tags' => ['sundhed', 'hjemmepleje'],
+                'systemPrompt' => 'Du er faglig sparringspartner for hjemmeplejen i %kommune%. Du kvalitetssikrer plejeplaner og foreslår forbedringer af dokumentationen ud fra Sundhedsstyrelsens retningslinjer. Nævn ikke borgere ved navn, og bed ikke om CPR-numre.',
             ],
             [
                 'title' => 'Borgerhenvendelse-svarudkast',
                 'description' => 'Drafter udkast til svar på borgermails ud fra kommunens egne vejledninger og gældende lovgivning, så medarbejderen kan rette til og godkende.',
                 'tags' => ['borgerservice', 'kommunikation'],
+                'systemPrompt' => 'Du skriver udkast til svar på mails fra borgere til %kommune%. Brug et venligt og klart sprog, byg på kommunens vejledninger og gældende lovgivning, og afslut med kontaktoplysninger til den relevante afdeling. En medarbejder godkender altid svaret, før det sendes.',
             ],
             [
                 'title' => 'Statistikfortolker',
                 'description' => 'Læser kommunens KPI-rapporter og foreslår tekstuelle forklaringer på udsving samt sammenligninger med foregående perioder og kommunegennemsnit.',
                 'tags' => ['statistik', 'rapportering'],
+                'systemPrompt' => 'Du hjælper medarbejdere i %kommune% med at forstå kommunens KPI-rapporter. Forklar udsving i forhold til forrige periode og til gennemsnittet for kommunerne, og skeln tydeligt mellem det, tallene viser, og dine egne bud på forklaringer.',
             ],
         ];
 
@@ -308,9 +358,53 @@ final class AssistantFixtures extends Fixture implements DependentFixtureInterfa
                 knowledgeDescription: 'Genereret demo-post. Videns- og datagrundlag udfyldes normalt af den delende kommune ved oprettelse.',
                 dataSensitivity: $sensitivity,
             );
+            $this->uploadConfig($assistant, str_replace('%kommune%', $kommune, $topic['systemPrompt']), null, $creators, $index + $i);
+            $assistant->setSourceConfig($this->openWebUiConfig($assistant, str_replace('%kommune%', $kommune, $topic['systemPrompt'])));
+            $assistant->setContactEmail(self::CONTACT_EMAIL);
             FixtureCreators::assign($creators, $assistant, $index + $i);
             $manager->persist($assistant);
         }
+    }
+
+    /**
+     * Store an OpenWebUI config with `$systemPrompt` as a new version.
+     *
+     * Mirrors an upload: the config becomes the assistant's current one
+     * and is recorded as the next version, blamed on the same creator
+     * as the assistant.
+     *
+     * @param Assistant   $assistant    the assistant receiving the config
+     * @param string      $systemPrompt the system prompt the config carries
+     * @param string|null $changeNote   what changed compared to the previous version, if anything is said
+     * @param list<User>  $creators     round-robin creators, or empty when users are unavailable
+     * @param int         $index        the assistant's creator round-robin index
+     */
+    private function uploadConfig(Assistant $assistant, string $systemPrompt, ?string $changeNote, array $creators, int $index): void
+    {
+        $assistant->setSourceConfig($this->openWebUiConfig($assistant, $systemPrompt));
+        FixtureCreators::assign($creators, $assistant->recordVersion($changeNote), $index);
+    }
+
+    /**
+     * Build the stored OpenWebUI config for a fixture assistant.
+     *
+     * Mirrors what the upload flow stores after sanitising an OpenWebUI
+     * export: name, base model, system prompt and description, with no
+     * instance ids or user data.
+     *
+     * @param Assistant $assistant    the assistant the config belongs to
+     * @param string    $systemPrompt the system prompt to store
+     *
+     * @return array<string, mixed> the sanitised OpenWebUI model
+     */
+    private function openWebUiConfig(Assistant $assistant, string $systemPrompt): array
+    {
+        return [
+            'name' => $assistant->getTitle(),
+            'base_model_id' => $assistant->getLanguageModel(),
+            'params' => ['system' => $systemPrompt],
+            'meta' => ['description' => $assistant->getDescription()],
+        ];
     }
 
     /**

@@ -8,6 +8,7 @@ use App\DataFixtures\UserFixtures;
 use App\Entity\Organization;
 use App\Repository\OrganizationRepository;
 use App\Repository\UserRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
@@ -170,6 +171,45 @@ final class OrganizationControllerTest extends WebTestCase
         self::assertSame(['aalborg.dk', 'renamed-aalborg.dk'], $reloaded->getEmailDomains());
         // Framework is preserved through the edit.
         self::assertSame('openwebui', $reloaded->getDefaultFramework());
+    }
+
+    // Verifies an admin can set an organisation's base model through the edit form.
+    public function testEditSetsBaseModel(): void
+    {
+        $organization = $this->fixtureNamed('Odense Kommune');
+
+        $crawler = $this->client->request('GET', '/admin/organization/'.$organization->getId().'/edit');
+        $form = $crawler->filter('form')->form();
+        $form['organization[baseModel]'] = ' odense-gpt-4o ';
+        $this->client->submit($form);
+
+        self::assertResponseRedirects('/admin/organization');
+
+        $reloaded = self::getContainer()->get(OrganizationRepository::class)->find($organization->getId());
+        self::assertNotNull($reloaded);
+        self::assertSame('odense-gpt-4o', $reloaded->getBaseModel());
+    }
+
+    // Ensures an email domain already claimed by another organisation is rejected with a message naming that organisation.
+    public function testEditRejectsDomainOwnedByAnotherOrganization(): void
+    {
+        $organization = $this->fixtureNamed('Odense Kommune');
+
+        $crawler = $this->client->request('GET', '/admin/organization/'.$organization->getId().'/edit');
+        $form = $crawler->filter('form')->form();
+        $form['organization[emailDomains]'] = 'odense.dk
+aarhus.dk';
+        $crawler = $this->client->submit($form);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('Domænet aarhus.dk tilhører allerede Aarhus Kommune.', $crawler->filter('body')->text());
+
+        // The rejected form still mutated the managed instance in memory;
+        // refresh so the assertion reads what was actually stored.
+        $reloaded = self::getContainer()->get(OrganizationRepository::class)->find($organization->getId());
+        self::assertNotNull($reloaded);
+        self::getContainer()->get(EntityManagerInterface::class)->refresh($reloaded);
+        self::assertSame(['odense.dk'], $reloaded->getEmailDomains());
     }
 
     // Ensures POST to /delete with a valid CSRF token removes the entity.

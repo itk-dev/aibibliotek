@@ -1,17 +1,48 @@
 {#
-    Beskrivelse tab — description flow + tag chips.
+    Beskrivelse tab — description flow, the required local
+    adaptations (only when filled in) + tag chips.
 
     Description is stored as a single string on the entity today; we
     split on blank-line boundaries and render each block as a <p>
     with `white-space: pre-wrap` so single line breaks inside a
     paragraph are preserved (matches the design mock).
+
+    When the assistant carries knowledge guidance, a box points to the
+    Viden tab up front: users tend to miss that tab, and with it that
+    the assistant only works once they supply their own data.
 #}
 <div class="grid gap-6">
+    {% if assistant.knowledgeDescription %}
+        <twig:Alert type="success">
+            <p class="font-semibold">{{ 'assistant.detail.viden_notice.heading'|trans }}</p>
+            <p class="mt-1">
+                {{ 'assistant.detail.viden_notice.body'|trans }}
+                <a class="font-medium text-success-ink underline"
+                   href="{{ path('app_assistant_show', {id: assistant.id, tab: 'viden'}) }}">
+                    {{- 'assistant.detail.viden_notice.link'|trans -}}
+                </a>.
+            </p>
+        </twig:Alert>
+    {% endif %}
+
     <div class="grid gap-4 text-base leading-relaxed text-text">
         {% for paragraph in assistant.description|paragraphs %}
             <p class="whitespace-pre-wrap">{{ paragraph }}</p>
         {% endfor %}
     </div>
+
+    {% if assistant.localAdaptations %}
+        <div class="grid gap-3">
+            <twig:Heading level="3" size="caption-lg" muted>
+                {{ 'assistant.detail.local_adaptations_heading'|trans }}
+            </twig:Heading>
+            <div class="grid gap-4 text-base leading-relaxed text-text">
+                {% for paragraph in assistant.localAdaptations|paragraphs %}
+                    <p class="whitespace-pre-wrap">{{ paragraph }}</p>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
 
     {% if assistant.tags is not empty %}
         <div class="grid gap-3">

@@ -69,6 +69,7 @@ final class UserMenuRenderTest extends WebTestCase
         $menuText = $crawler->filter('[data-controller~="user-menu"]')->text();
         self::assertStringContainsString('Administration', $menuText);
         self::assertStringContainsString('Administrér brugere', $menuText);
+        self::assertStringContainsString('Min organisation', $menuText);
     }
 
     // Verifies a ROLE_ADMIN sees the Admin section (ROLE_ADMIN implies ROLE_DOMAIN_MANAGER via the role hierarchy).

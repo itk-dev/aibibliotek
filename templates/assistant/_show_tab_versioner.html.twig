@@ -1,0 +1,59 @@
+{#
+    Versioner tab — every uploaded config of the assistant, newest first.
+
+    Each row links to the version's own page, where its system prompt
+    and config can be read and downloaded. Only uploads of a new config
+    create versions; metadata edits do not.
+#}
+<div class="grid gap-4">
+    <twig:Heading level="2" size="xs">
+        {{ 'assistant.detail.versions.heading'|trans }}
+    </twig:Heading>
+    {% if assistant.versions is empty %}
+        <p class="text-sm text-text-muted italic">
+            {{ 'assistant.detail.versions.empty'|trans }}
+        </p>
+    {% else %}
+        <p class="text-sm text-text-muted">
+            {{ 'assistant.detail.versions.lead'|trans }}
+        </p>
+        <twig:Table>
+            <twig:Table:Head>
+                <twig:Table:Row>
+                    <twig:Table:HeadCell>{{ 'assistant.detail.versions.columns.number'|trans }}</twig:Table:HeadCell>
+                    <twig:Table:HeadCell>{{ 'assistant.detail.versions.columns.date'|trans }}</twig:Table:HeadCell>
+                    <twig:Table:HeadCell>{{ 'assistant.detail.versions.columns.uploader'|trans }}</twig:Table:HeadCell>
+                    <twig:Table:HeadCell>{{ 'assistant.detail.versions.columns.change_note'|trans }}</twig:Table:HeadCell>
+                    <twig:Table:HeadCell align="right">{{ 'assistant.detail.versions.columns.actions'|trans }}</twig:Table:HeadCell>
+                </twig:Table:Row>
+            </twig:Table:Head>
+            <twig:Table:Body>
+                {% for version in assistant.versions %}
+                    <twig:Table:Row>
+                        <twig:Table:Cell>
+                            <span class="font-medium text-ink">{{ 'assistant.detail.versions.number'|trans({'%number%': version.number}) }}</span>
+                            {% if version.latest %}
+                                <span class="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{{ 'assistant.detail.versions.latest'|trans }}</span>
+                            {% endif %}
+                        </twig:Table:Cell>
+                        <twig:Table:Cell>{{ version.createdAt ? version.createdAt|format_date(locale: 'da') : '' }}</twig:Table:Cell>
+                        <twig:Table:Cell>{{ version.createdBy ? version.createdBy.name : 'assistant.detail.versions.unknown_uploader'|trans }}</twig:Table:Cell>
+                        <twig:Table:Cell>
+                            {% if version.changeNote %}
+                                <span class="whitespace-pre-line">{{ version.changeNote }}</span>
+                            {% else %}
+                                <span class="italic text-text-muted">{{ 'assistant.detail.versions.no_change_note'|trans }}</span>
+                            {% endif %}
+                        </twig:Table:Cell>
+                        <twig:Table:Cell align="right">
+                            <a class="text-sm text-primary underline hover:text-primary-hover"
+                               href="{{ path('app_assistant_version', {id: assistant.id, number: version.number}) }}">
+                                {{ 'assistant.detail.versions.view'|trans }}
+                            </a>
+                        </twig:Table:Cell>
+                    </twig:Table:Row>
+                {% endfor %}
+            </twig:Table:Body>
+        </twig:Table>
+    {% endif %}
+</div>

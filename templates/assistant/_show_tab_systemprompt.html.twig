@@ -1,0 +1,28 @@
+{#
+    Systemprompt tab — the assistant's system prompt on its own.
+
+    Shows the prompt read from the stored config as read-only text,
+    with a download link that fetches it as a plain-text file, so a
+    curator can read or reuse the prompt without downloading the whole
+    assistant.
+#}
+<div class="grid gap-4">
+    <twig:Heading level="2" size="xs">
+        {{ 'assistant.detail.systemprompt.heading'|trans }}
+    </twig:Heading>
+    {% if systemPrompt %}
+        <p class="text-sm text-text-muted">
+            {{ 'assistant.detail.systemprompt.lead'|trans }}
+        </p>
+        <div>
+            <twig:Form:Button href="{{ path('app_assistant_system_prompt', {id: assistant.id}) }}" size="sm" download>
+                {{ 'assistant.detail.systemprompt.download'|trans }}
+            </twig:Form:Button>
+        </div>
+        <pre class="max-h-[420px] overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-surface-2 p-4 text-sm text-ink">{{ systemPrompt }}</pre>
+    {% else %}
+        <p class="text-sm text-text-muted italic">
+            {{ 'assistant.detail.systemprompt.empty'|trans }}
+        </p>
+    {% endif %}
+</div>

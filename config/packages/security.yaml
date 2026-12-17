@@ -58,6 +58,7 @@ security:
         - { path: ^/register, roles: PUBLIC_ACCESS }
         - { path: ^/reset-password, roles: PUBLIC_ACCESS }
         - { path: ^/auth/confirm-email, roles: PUBLIC_ACCESS }
+        - { path: ^/disclaimer$, roles: PUBLIC_ACCESS }
         - { path: ^/admin, roles: ROLE_DOMAIN_MANAGER }
         - { path: ^/, roles: IS_AUTHENTICATED_FULLY }
 

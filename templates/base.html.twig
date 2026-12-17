@@ -59,7 +59,11 @@
             {% block body %}{% endblock %}
         </main>
 
-        <twig:Layout:SiteFooter linkHref="#" linkLabel="layout.footer.about_link">
+        <twig:Layout:SiteFooter
+            linkHref="#"
+            linkLabel="layout.footer.about_link"
+            :extraLinks="[{href: path('app_disclaimer'), label: 'layout.footer.disclaimer_link'}]"
+        >
             {{ 'layout.footer.caption_html'|trans({'%link%': '#'})|raw }}
         </twig:Layout:SiteFooter>
     </body>

@@ -52,7 +52,8 @@ final readonly class AssistantEditor
      * adapter, so replacing the pasted JSON on step 1 of the edit
      * wizard swaps the stored `sourceConfig` in place. Everything
      * else — title, description, model, tags, organization,
-     * tagline, knowledge description, data sensitivity — is written
+     * tagline, knowledge description, data sensitivity, local
+     * adaptations, contact email — is written
      * onto the entity via its setters so Doctrine's change tracker
      * emits an UPDATE with only the columns that actually moved.
      *
@@ -67,6 +68,9 @@ final readonly class AssistantEditor
      * @param string|null          $tagline              short one-line tagline shown in list views
      * @param string|null          $knowledgeDescription free-form description of the knowledge base the assistant relies on
      * @param DataSensitivity|null $dataSensitivity      classification for the assistant's data
+     * @param string|null          $localAdaptations     what must be replaced in the system prompt before reuse elsewhere
+     * @param string|null          $changeNote           what changed in the config, recorded on the new version when the config changed
+     * @param string|null          $contactEmail         shared mailbox other organisations can contact about the assistant
      *
      * @return Assistant the same instance, mutated and flushed
      *
@@ -84,6 +88,9 @@ final readonly class AssistantEditor
         ?string $tagline = null,
         ?string $knowledgeDescription = null,
         ?DataSensitivity $dataSensitivity = null,
+        ?string $localAdaptations = null,
+        ?string $changeNote = null,
+        ?string $contactEmail = null,
     ): Assistant {
         // Same guard-then-validate ordering as AssistantCreator so an
         // unknown format id surfaces as the same form-rendered
@@ -104,8 +111,16 @@ final readonly class AssistantEditor
             ->setTagline($this->emptyToNull($tagline))
             ->setKnowledgeDescription($this->emptyToNull($knowledgeDescription))
             ->setDataSensitivity($dataSensitivity)
-            ->setSourceConfig($source)
+            ->setLocalAdaptations($this->emptyToNull($localAdaptations))
+            ->setContactEmail($this->emptyToNull($contactEmail))
         ;
+
+        // Only a different config is a new version; metadata edits and a
+        // re-submitted unchanged config leave the version history alone.
+        if ($source !== $assistant->getSourceConfig()) {
+            $assistant->setSourceConfig($source);
+            $assistant->recordVersion($this->emptyToNull($changeNote));
+        }
 
         $this->syncTags($assistant, $tags);
 
