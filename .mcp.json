@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "leantime": {
+      "type": "http",
+      "url": "https://${LEANTIME_DOMAIN}/mcp/itk",
+      "headers": {
+        "x-api-key": "${LEANTIME_MCP_KEY}"
+      }
+    },
+    "itk-workspace": {
+      "type": "http",
+      "url": "https://workspace.itkdev.dk/mcp",
+      "headers": {
+        "Authorization": "Bearer ${ITK_WORKSPACE_TOKEN}"
+      }
+    }
+  }
+}

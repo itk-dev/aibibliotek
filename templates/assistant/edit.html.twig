@@ -46,7 +46,7 @@
                 {% endif %}
 
                 {% if 'json' == current_step %}
-                    {{ include('assistant/_step_json.html.twig', {flow: flow, checks: checks}) }}
+                    {{ include('assistant/_step_json.html.twig', {flow: flow, checks: checks, editing: true}) }}
                 {% elseif 'metadata' == current_step %}
                     {{ include('assistant/_step_metadata.html.twig', {flow: flow, draft: draft}) }}
                 {% elseif 'receipt' == current_step %}

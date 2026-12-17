@@ -41,6 +41,13 @@ final class AssistantFixtures extends Fixture implements DependentFixtureInterfa
     }
 
     /**
+     * Shared mailbox set on every fixture assistant except the tagless
+     * placeholder, which keeps the "no contact" case reachable. A
+     * reserved `.test` domain so no real inbox is ever addressed.
+     */
+    private const string CONTACT_EMAIL = 'ai-assistenter@example.test';
+
+    /**
      * Per-load de-duplication cache of tag name → managed {@see Tag}.
      *
      * Tags are shared across assistants, so the same name must resolve to
@@ -194,9 +201,9 @@ final class AssistantFixtures extends Fixture implements DependentFixtureInterfa
         ];
 
         // Every detailed row except the tagless placeholder carries an
-        // uploaded config with a system prompt, so the JSON and
-        // Systemprompt tabs have real content; the placeholder keeps the
-        // config-less empty states reachable.
+        // uploaded config with a system prompt and a contact email, so the
+        // tabs and details panel have real content; the placeholder keeps
+        // the empty states reachable.
         $systemPrompts = [
             'Borgerservice-vejviser' => "Du er en juridisk vejviser for sagsbehandlere i Borgerservice i Aarhus Kommune.\n\nNår sagsbehandleren beskriver en borgers situation, skal du:\n1. Foreslå de relevante paragraffer i lov om social service og lov om aktiv socialpolitik.\n2. Angive sagskategori og forslag til næste skridt.\n3. Henvise til kommunens egne vejledninger og praksisnotater, når de er relevante.\n\nSvar kort og præcist på dansk. Du træffer aldrig afgørelser; du giver forslag, som sagsbehandleren selv vurderer. Bed ikke om CPR-nummer eller andre personhenførbare oplysninger.",
             'Mødereferent' => "Du er mødereferent for Københavns Kommune.\n\nDu modtager en transskription af et møde og skriver et struktureret referat med disse afsnit:\n- Deltagere\n- Beslutninger\n- Handlepunkter med ansvarlig og deadline\n- Punkter til opfølgning\n\nSkriv i et neutralt og sagligt sprog. Gengiv ikke ordret, hvad den enkelte deltager har sagt, og tilføj ikke oplysninger, der ikke fremgår af transskriptionen.",
@@ -205,9 +212,30 @@ final class AssistantFixtures extends Fixture implements DependentFixtureInterfa
             'Tilsynsrapport-assistent' => "Du analyserer tilsynsrapporter fra plejehjem i Aalborg Kommune.\n\nFor hver rapport skal du:\n1. Fremhæve afvigelser og påbud.\n2. Beskrive udviklingen siden forrige tilsyn.\n3. Sammenligne med kommune- og landsgennemsnittet ud fra Styrelsen for Patientsikkerheds tilsynsdata.\n4. Foreslå fokusområder til næste tilsyn.\n\nNævn aldrig navngivne beboere eller medarbejdere i dit svar.",
         ];
 
+        // A couple of rows were re-uploaded with a revised prompt, so the
+        // Versioner tab and the "not the newest version" banner have
+        // something to show. Each entry is an earlier prompt, oldest first,
+        // followed by the change note of the upload that replaced it.
+        $earlierPrompts = [
+            'Borgerservice-vejviser' => [
+                ["Du er en juridisk vejviser for sagsbehandlere i Borgerservice i Aarhus Kommune.\n\nForeslå de relevante paragraffer i lov om social service ud fra borgerens situation. Svar kort og præcist på dansk.", 'Tilføjet lov om aktiv socialpolitik og kommunens praksisnotater. Præciseret, at assistenten ikke træffer afgørelser.'],
+            ],
+            'Mødereferent' => [
+                ['Du er mødereferent. Skriv et kort referat af mødet ud fra transskriptionen.', 'Referatet har nu faste afsnit for deltagere, beslutninger og handlepunkter.'],
+                ["Du er mødereferent for Københavns Kommune.\n\nDu modtager en transskription af et møde og skriver et struktureret referat med disse afsnit:\n- Deltagere\n- Beslutninger\n- Handlepunkter med ansvarlig og deadline", 'Tilføjet afsnit om punkter til opfølgning og krav om neutralt sprog.'],
+            ],
+        ];
+
         foreach ($entries as $assistant) {
+            $note = null;
+            foreach ($earlierPrompts[$assistant->getTitle()] ?? [] as [$prompt, $nextNote]) {
+                $this->uploadConfig($assistant, $prompt, $note, $creators, $index);
+                $note = $nextNote;
+            }
             if (isset($systemPrompts[$assistant->getTitle()])) {
+                $this->uploadConfig($assistant, $systemPrompts[$assistant->getTitle()], $note, $creators, $index);
                 $assistant->setSourceConfig($this->openWebUiConfig($assistant, $systemPrompts[$assistant->getTitle()]));
+                $assistant->setContactEmail(self::CONTACT_EMAIL);
             }
             FixtureCreators::assign($creators, $assistant, $index++);
             $manager->persist($assistant);
@@ -330,10 +358,31 @@ final class AssistantFixtures extends Fixture implements DependentFixtureInterfa
                 knowledgeDescription: 'Genereret demo-post. Videns- og datagrundlag udfyldes normalt af den delende kommune ved oprettelse.',
                 dataSensitivity: $sensitivity,
             );
+            $this->uploadConfig($assistant, str_replace('%kommune%', $kommune, $topic['systemPrompt']), null, $creators, $index + $i);
             $assistant->setSourceConfig($this->openWebUiConfig($assistant, str_replace('%kommune%', $kommune, $topic['systemPrompt'])));
+            $assistant->setContactEmail(self::CONTACT_EMAIL);
             FixtureCreators::assign($creators, $assistant, $index + $i);
             $manager->persist($assistant);
         }
+    }
+
+    /**
+     * Store an OpenWebUI config with `$systemPrompt` as a new version.
+     *
+     * Mirrors an upload: the config becomes the assistant's current one
+     * and is recorded as the next version, blamed on the same creator
+     * as the assistant.
+     *
+     * @param Assistant   $assistant    the assistant receiving the config
+     * @param string      $systemPrompt the system prompt the config carries
+     * @param string|null $changeNote   what changed compared to the previous version, if anything is said
+     * @param list<User>  $creators     round-robin creators, or empty when users are unavailable
+     * @param int         $index        the assistant's creator round-robin index
+     */
+    private function uploadConfig(Assistant $assistant, string $systemPrompt, ?string $changeNote, array $creators, int $index): void
+    {
+        $assistant->setSourceConfig($this->openWebUiConfig($assistant, $systemPrompt));
+        FixtureCreators::assign($creators, $assistant->recordVersion($changeNote), $index);
     }
 
     /**

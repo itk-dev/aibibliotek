@@ -1,0 +1,54 @@
+{#
+    Step 3 body — confirm before sharing.
+
+    Summarises what is about to be shared and with whom, reminds that
+    knowledge files are not shared, and asks for the required
+    "no personal or confidential data" confirmation. Nothing has been
+    persisted yet; the "Del assistent" button below shares it.
+#}
+{% set step = flow.confirm %}
+<div class="grid gap-6">
+    <div class="grid gap-2">
+        <twig:Heading level="2" size="md">{{ 'assistant.new.step_confirm.heading'|trans }}</twig:Heading>
+        <p class="text-sm text-text">{{ 'assistant.new.step_confirm.lead'|trans }}</p>
+    </div>
+
+    <twig:DescriptionList:List>
+        <twig:DescriptionList:Item label="assistant.new.step_confirm.summary_title">
+            {{ draft.title }}
+        </twig:DescriptionList:Item>
+        <twig:DescriptionList:Item label="assistant.new.step_confirm.summary_organization">
+            {{ step.vars.organization_name ?? 'assistant.detail.no_organization'|trans }}
+        </twig:DescriptionList:Item>
+        <twig:DescriptionList:Item label="assistant.new.step_confirm.summary_sensitivity">
+            {{ draft.dataSensitivity ? draft.dataSensitivity.label|trans : 'assistant.detail.no_data_sensitivity'|trans }}
+        </twig:DescriptionList:Item>
+    </twig:DescriptionList:List>
+
+    <div class="grid gap-2">
+        <twig:Heading level="3" size="caption-lg" muted>{{ 'assistant.new.step_confirm.summary_system_prompt'|trans }}</twig:Heading>
+        {% if step.vars.system_prompt %}
+            <pre class="max-h-60 overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-surface-2 p-4 text-sm text-ink">{{ step.vars.system_prompt }}</pre>
+        {% else %}
+            <p class="text-sm italic text-text-muted">{{ 'assistant.detail.systemprompt.empty'|trans }}</p>
+        {% endif %}
+    </div>
+
+    <div class="grid gap-2 rounded-lg border border-line bg-surface-2 px-4 py-3 text-sm text-text" role="note">
+        <p class="font-medium text-ink">{{ 'assistant.new.step_confirm.audience_heading'|trans }}</p>
+        <p>{{ 'assistant.new.step_confirm.audience_body'|trans }}</p>
+        <p>{{ 'assistant.new.step_confirm.knowledge_files'|trans }}</p>
+    </div>
+
+    {# The checkbox is rendered through the form theme (it binds to the
+       flow), laid out as a card so the confirmation reads as a deliberate
+       statement rather than fine print. #}
+    {% set confirmed = step.sharingConfirmed %}
+    <div class="grid gap-1">
+        <label for="{{ confirmed.vars.id }}" class="grid cursor-pointer grid-cols-[auto_1fr] gap-3 rounded-lg border border-line bg-surface p-4 text-sm text-ink hover:border-border-strong has-[input:checked]:border-primary has-[input:checked]:bg-surface-2">
+            {{ form_widget(confirmed, {attr: {class: 'mt-0.5 h-4 w-4 rounded border-line text-primary accent-primary focus:outline-none focus:ring-2 focus:ring-primary/40'}}) }}
+            <span>{{ confirmed.vars.label|trans }}</span>
+        </label>
+        {{ form_errors(confirmed) }}
+    </div>
+</div>

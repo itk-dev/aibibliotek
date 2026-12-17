@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'assistant.version.title'|trans({'%number%': version.number, '%title%': assistant.title, '%brand%': brand_name}) }}{% endblock %}
+
+{% block body %}
+    {#
+        One version of an assistant: who uploaded it and when, what
+        changed, and its system prompt and config. A banner points to
+        the newest version when this one has been superseded.
+    #}
+    <twig:Layout:ContentWithAsides>
+        <twig:block name="main">
+            <article class="grid gap-6">
+                <nav class="text-sm text-text-muted" aria-label="{{ 'assistant.detail.breadcrumb_label'|trans }}">
+                    <a class="no-underline hover:text-primary" href="{{ path('app_assistant_catalog') }}">
+                        {{ 'assistant.detail.breadcrumb_catalog'|trans }}
+                    </a>
+                    <span aria-hidden="true" class="px-2">/</span>
+                    <a class="no-underline hover:text-primary" href="{{ path('app_assistant_show', {id: assistant.id, tab: 'versioner'}) }}">
+                        {{ assistant.title }}
+                    </a>
+                    <span aria-hidden="true" class="px-2">/</span>
+                    <span class="text-text">{{ 'assistant.detail.versions.number'|trans({'%number%': version.number}) }}</span>
+                </nav>
+
+                <header class="grid gap-4">
+                    <twig:Eyebrow as="p">{{ 'assistant.version.eyebrow'|trans }}</twig:Eyebrow>
+                    <twig:Heading level="1">
+                        {{ assistant.title }} · {{ 'assistant.detail.versions.number'|trans({'%number%': version.number}) }}
+                    </twig:Heading>
+                </header>
+
+                {% if not version.latest and latestVersion %}
+                    <twig:Alert type="info">
+                        {{ 'assistant.version.not_latest'|trans({'%number%': version.number, '%latest%': latestVersion.number}) }}
+                        <a class="font-medium underline" href="{{ path('app_assistant_version', {id: assistant.id, number: latestVersion.number}) }}">
+                            {{ 'assistant.version.go_to_latest'|trans }}
+                        </a>
+                    </twig:Alert>
+                {% endif %}
+
+                <section class="grid gap-4">
+                    <twig:Heading level="2" size="xs">{{ 'assistant.version.change_note_heading'|trans }}</twig:Heading>
+                    {% if version.changeNote %}
+                        <p class="whitespace-pre-line text-sm text-text">{{ version.changeNote }}</p>
+                    {% else %}
+                        <p class="text-sm text-text-muted italic">{{ 'assistant.detail.versions.no_change_note'|trans }}</p>
+                    {% endif %}
+                </section>
+
+                <section class="grid gap-4">
+                    <twig:Heading level="2" size="xs">{{ 'assistant.detail.systemprompt.heading'|trans }}</twig:Heading>
+                    {% if systemPrompt %}
+                        <div>
+                            <twig:Form:Button href="{{ path('app_assistant_system_prompt', {id: assistant.id, version: version.number}) }}" size="sm" download>
+                                {{ 'assistant.detail.systemprompt.download'|trans }}
+                            </twig:Form:Button>
+                        </div>
+                        <pre class="max-h-[420px] overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-surface-2 p-4 text-sm text-ink">{{ systemPrompt }}</pre>
+                    {% else %}
+                        <p class="text-sm text-text-muted italic">{{ 'assistant.detail.systemprompt.empty'|trans }}</p>
+                    {% endif %}
+                </section>
+
+                <section class="grid gap-4">
+                    <twig:Heading level="2" size="xs">{{ 'assistant.version.config_heading'|trans }}</twig:Heading>
+                    <div class="flex flex-wrap items-center gap-2">
+                        {% for id, label in exportFormats %}
+                            <twig:Form:Button href="{{ path('app_assistant_export', {id: assistant.id, format: id, version: version.number}) }}" size="sm">
+                                {{ label }}{% if id|framework_experimental %} · {{ 'assistant.detail.experimental'|trans }}{% endif %}
+                            </twig:Form:Button>
+                        {% endfor %}
+                    </div>
+                    <pre class="max-h-[420px] overflow-auto whitespace-pre rounded-lg border border-line bg-surface-2 p-4 text-xs text-ink">{{ version.sourceConfig|json_encode(constant('JSON_PRETTY_PRINT') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE')) }}</pre>
+                </section>
+            </article>
+        </twig:block>
+
+        <twig:block name="meta">
+            <twig:Box eyebrow="assistant.version.meta_heading">
+                <twig:DescriptionList:List>
+                    <twig:DescriptionList:Item label="assistant.version.meta_number">
+                        {{ version.number }}
+                    </twig:DescriptionList:Item>
+                    {% if version.createdAt %}
+                        <twig:DescriptionList:Item label="assistant.version.meta_date">
+                            {{ version.createdAt|format_date(locale: 'da') }}
+                        </twig:DescriptionList:Item>
+                    {% endif %}
+                    <twig:DescriptionList:Item label="assistant.version.meta_uploader">
+                        {{ version.createdBy ? version.createdBy.name : 'assistant.detail.versions.unknown_uploader'|trans }}
+                    </twig:DescriptionList:Item>
+                    <twig:DescriptionList:Item label="assistant.detail.meta_framework">
+                        {{ version.framework|framework_label }}
+                    </twig:DescriptionList:Item>
+                </twig:DescriptionList:List>
+            </twig:Box>
+        </twig:block>
+
+        <twig:block name="actions">
+            <twig:Box eyebrow="assistant.detail.actions_heading">
+                <twig:Form:Button href="{{ path('app_assistant_show', {id: assistant.id, tab: 'versioner'}) }}" variant="ghost" size="sm">
+                    {{ 'assistant.version.back'|trans }}
+                </twig:Form:Button>
+            </twig:Box>
+        </twig:block>
+    </twig:Layout:ContentWithAsides>
+{% endblock %}

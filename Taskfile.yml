@@ -11,6 +11,9 @@ vars:
   DOCKER_COMPOSE: '{{.TASK_DOCKER_COMPOSE | default "docker compose"}}'
   COMPOSER_INSTALL_ARGUMENTS: '{{.TASK_COMPOSER_INSTALL_ARGUMENTS | default ""}}'
 
+includes:
+    visual: tests/visual/Taskfile.yml
+
 tasks:
   default:
     cmds:

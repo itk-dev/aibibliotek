@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
- * Three-step "share an assistant" wizard.
+ * Four-step "share an assistant" wizard (three steps when editing).
  *
  * Uses Symfony's {@see AbstractFlowType} multi-step form support
  * so state carrying, navigation buttons (Previous / Next /
@@ -32,10 +32,13 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  *                 pre-filled.
  * 2. `metadata` — review + edit the extracted metadata. Full
  *                 validation of the `metadata` group runs here.
- * 3. `receipt`  — render-only "assistant delt" page with a
+ * 3. `confirm`  — summary of what is shared and with whom, plus a
+ *                 required "no personal or confidential data"
+ *                 checkbox. Skipped when editing an assistant.
+ * 4. `receipt`  — render-only "assistant delt" page with a
  *                 permalink to the created row. The controller
- *                 persists the assistant on the 2 → 3 transition
- *                 and stashes the id on the DTO.
+ *                 persists the assistant on the transition into
+ *                 this step and stashes the id on the DTO.
  *
  * State lives in the session (`SessionDataStorage`) under the
  * `assistant_new_flow` key. `auto_reset = true` (the default)
@@ -66,6 +69,11 @@ final class AssistantCreateFlowType extends AbstractFlowType
         $builder
             ->addStep('json', AssistantJsonStepType::class)
             ->addStep('metadata', AssistantMetadataStepType::class)
+            ->addStep(
+                'confirm',
+                AssistantConfirmStepType::class,
+                skip: static fn (mixed $draft): bool => $draft instanceof AssistantDraft && null !== $draft->editingAssistantId,
+            )
             ->addStep('receipt', AssistantReceiptStepType::class)
             ->add('navigator', AssistantNavigatorFlowType::class)
         ;

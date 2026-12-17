@@ -9,12 +9,14 @@
     {% set step_definitions = [
         {name: 'json', label: 'assistant.new.step_json.rail_label', hint: 'assistant.new.step_json.rail_hint'},
         {name: 'metadata', label: 'assistant.new.step_metadata.rail_label', hint: 'assistant.new.step_metadata.rail_hint'},
+        {name: 'confirm', label: 'assistant.new.step_confirm.rail_label', hint: 'assistant.new.step_confirm.rail_hint'},
         {name: 'receipt', label: 'assistant.new.step_receipt.rail_label', hint: 'assistant.new.step_receipt.rail_hint'},
     ] %}
 
     <aside class="mx-auto mb-6 max-w-wide rounded-lg border border-warning-line bg-warning-surface px-4 py-3 text-sm text-warning-ink" role="note">
         <p class="mb-2 font-medium text-warning-ink">{{ 'assistant.new.responsibility.heading'|trans }}</p>
         <p>{{ 'assistant.new.responsibility.body'|trans }}</p>
+        <p class="mt-2">{{ 'assistant.new.responsibility.data'|trans }}</p>
     </aside>
 
     <twig:Layout:ThreeColumn>
@@ -56,6 +58,8 @@
                     {{ include('assistant/_step_json.html.twig', {flow: flow, checks: checks}) }}
                 {% elseif 'metadata' == current_step %}
                     {{ include('assistant/_step_metadata.html.twig', {flow: flow, draft: draft}) }}
+                {% elseif 'confirm' == current_step %}
+                    {{ include('assistant/_step_confirm.html.twig', {flow: flow, draft: draft}) }}
                 {% elseif 'receipt' == current_step %}
                     {{ include('assistant/_step_receipt.html.twig', {flow: flow, draft: draft}) }}
                 {% endif %}
@@ -78,7 +82,7 @@
                         {% endif %}
                         {% if flow.navigator.next is defined %}
                             {{ form_widget(flow.navigator.next, {
-                                label: 'assistant.new.action.next'|trans,
+                                label: {metadata: 'assistant.new.action.to_confirm', confirm: 'assistant.new.action.share'}[current_step]|default('assistant.new.action.next')|trans,
                                 attr: {class: 'rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-ink transition-colors hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary/40'},
                             }) }}
                         {% endif %}
