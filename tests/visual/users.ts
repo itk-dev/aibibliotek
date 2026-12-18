@@ -120,3 +120,37 @@ export const users: VisualUser[] = [
  * @returns the session file's path
  */
 export const sessionFile = (user: string): string => path.join(__dirname, '.auth', `${user}.json`);
+
+/**
+ * The first match's box on the page, rounded out to whole pixels, to clip a
+ * full-page screenshot to. An element screenshot of something taller than
+ * the viewport lands on fractional bounds that round differently between
+ * attempts (e.g. 887 then 888 px high), so it never becomes stable.
+ *
+ * @param page - the loaded page
+ * @param selector - the element to clip to
+ * @returns the clip rectangle in page coordinates
+ * @throws Error if the element isn't found or isn't visible
+ */
+export const wholePixelBox = async (
+  page: Page,
+  selector: string,
+): Promise<{ x: number; y: number; width: number; height: number }> => {
+  const locator = page.locator(selector).first();
+  await locator.waitFor();
+  const box = await locator.boundingBox();
+  if (!box) {
+    throw new Error(`${selector} isn't visible`);
+  }
+  // boundingBox() is relative to the viewport; the clip is in page coordinates.
+  const scrollY = await page.evaluate(() => window.scrollY);
+  const scrollX = await page.evaluate(() => window.scrollX);
+  const x = Math.floor(box.x + scrollX);
+  const y = Math.floor(box.y + scrollY);
+  return {
+    x,
+    y,
+    width: Math.ceil(box.x + scrollX + box.width) - x,
+    height: Math.ceil(box.y + scrollY + box.height) - y,
+  };
+};
