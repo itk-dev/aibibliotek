@@ -122,15 +122,9 @@ export const users: VisualUser[] = [
 export const sessionFile = (user: string): string => path.join(__dirname, '.auth', `${user}.json`);
 
 /**
- * The first match's box on the page, rounded out to whole pixels, to clip a
- * full-page screenshot to. An element screenshot of something taller than
- * the viewport lands on fractional bounds that round differently between
- * attempts (e.g. 887 then 888 px high), so it never becomes stable.
- *
- * @param page - the loaded page
- * @param selector - the element to clip to
- * @returns the clip rectangle in page coordinates
- * @throws Error if the element isn't found or isn't visible
+ * Returns the box of the first element matching the selector, in page
+ * coordinates and rounded out to whole pixels to prevent fractional pixels
+ * from causing mismatches between runs.
  */
 export const wholePixelBox = async (
   page: Page,
