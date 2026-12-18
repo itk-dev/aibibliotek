@@ -298,32 +298,28 @@ final class AssistantControllerTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
-    // Verifies the Beskrivelse tab shows the local adaptations under their own heading when filled in.
-    public function testBeskrivelseShowsLocalAdaptations(): void
+    /**
+     * The baseline assistant the export tests download.
+     */
+    private function fixtureAssistant(): Assistant
     {
         $assistant = self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Borgerservice-vejviser']);
         self::assertNotNull($assistant);
-        $assistant->setLocalAdaptations('Erstat kommunens navn i systemprompten.');
-        self::getContainer()->get('doctrine.orm.entity_manager')->flush();
 
-        $crawler = $this->client->request('GET', '/assistant/'.$assistant->getId());
-
-        self::assertResponseIsSuccessful();
-        $article = $crawler->filter('article')->text();
-        self::assertStringContainsString('Nødvendige lokale tilpasninger', $article);
-        self::assertStringContainsString('Erstat kommunens navn i systemprompten.', $article);
+        return $assistant;
     }
 
-    // Verifies the Beskrivelse tab omits the local-adaptations section when the field is empty.
-    public function testBeskrivelseOmitsEmptyLocalAdaptations(): void
+    /**
+     * Change alice's organisation (Eksempel Kommune) and persist it.
+     *
+     * @param callable(\App\Entity\Organization): mixed $change the mutation to apply
+     */
+    private function updateExampleOrganization(callable $change): void
     {
-        $assistant = self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Borgerservice-vejviser']);
-        self::assertNotNull($assistant);
-
-        $crawler = $this->client->request('GET', '/assistant/'.$assistant->getId());
-
-        self::assertResponseIsSuccessful();
-        self::assertStringNotContainsString('Nødvendige lokale tilpasninger', $crawler->filter('article')->text());
+        $organization = self::getContainer()->get(OrganizationRepository::class)->findOneBy(['name' => 'Eksempel Kommune']);
+        self::assertNotNull($organization);
+        $change($organization);
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
     }
 
     // Verifies the Systemprompt tab shows the stored prompt and links to its download.
@@ -401,28 +397,32 @@ final class AssistantControllerTest extends WebTestCase
         return $assistant;
     }
 
-    /**
-     * The baseline assistant the export tests download.
-     */
-    private function fixtureAssistant(): Assistant
+    // Verifies the Beskrivelse tab shows the local adaptations under their own heading when filled in.
+    public function testBeskrivelseShowsLocalAdaptations(): void
+    {
+        $assistant = self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Borgerservice-vejviser']);
+        self::assertNotNull($assistant);
+        $assistant->setLocalAdaptations('Erstat kommunens navn i systemprompten.');
+        self::getContainer()->get('doctrine.orm.entity_manager')->flush();
+
+        $crawler = $this->client->request('GET', '/assistant/'.$assistant->getId());
+
+        self::assertResponseIsSuccessful();
+        $article = $crawler->filter('article')->text();
+        self::assertStringContainsString('Nødvendige lokale tilpasninger', $article);
+        self::assertStringContainsString('Erstat kommunens navn i systemprompten.', $article);
+    }
+
+    // Verifies the Beskrivelse tab omits the local-adaptations section when the field is empty.
+    public function testBeskrivelseOmitsEmptyLocalAdaptations(): void
     {
         $assistant = self::getContainer()->get(AssistantRepository::class)->findOneBy(['title' => 'Borgerservice-vejviser']);
         self::assertNotNull($assistant);
 
-        return $assistant;
-    }
+        $crawler = $this->client->request('GET', '/assistant/'.$assistant->getId());
 
-    /**
-     * Change alice's organisation (Eksempel Kommune) and persist it.
-     *
-     * @param callable(\App\Entity\Organization): mixed $change the mutation to apply
-     */
-    private function updateExampleOrganization(callable $change): void
-    {
-        $organization = self::getContainer()->get(OrganizationRepository::class)->findOneBy(['name' => 'Eksempel Kommune']);
-        self::assertNotNull($organization);
-        $change($organization);
-        self::getContainer()->get(EntityManagerInterface::class)->flush();
+        self::assertResponseIsSuccessful();
+        self::assertStringNotContainsString('Nødvendige lokale tilpasninger', $crawler->filter('article')->text());
     }
 
     // Verifies the details panel links to the contact email with mailto: when one is set.
